@@ -1,8 +1,14 @@
 # sara-lang
 
-PN(Pipe Notation)言語の実装の仕様です。字句と構文、型と標準ライブラリ、ランタイム、コアと実行モデル、コンパイラ構成を扱います。
+sara-lang is an implementation of sarasara notation
 
-記法そのもの(設計思想、紙面記法、要件定義)は `sara-notation` にあります。
+Made w/ sarang ♥
+
+---
+
+さらさら記法(PN, Pipe Notation)の実装の仕様です。字句と構文、型と標準ライブラリ、ランタイム、コアと実行モデル、コンパイラ構成を扱います。
+
+記法そのもの(設計思想、紙面記法、要件定義)は `sara-notation`(さらさら記法)にあります。
 
 | ファイル | 内容 |
 |---|---|
