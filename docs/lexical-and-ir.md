@@ -60,7 +60,7 @@ type TypedAnn := (
 type Decl Ann :=
     DSig ( name: Str | ty: TypeExpr )
   +| DDef ( name: Str | isRec: Bool | params: (Pat Ann)* | body: Expr Ann )
-  +| DGroup (Decl Ann)*     (* rec ... and ... の組。中身は DDef *)
+  +| DRecGroup Str*        (* rec a : 型 and b : 型 で宣言した、呼び合う組の仲間の名前。シグネチャは DSig、定義は下の DDef *)
   +| DType ( name: Str | params: Str* | body: TypeExpr );
 
 type Expr Ann := ( ann: Ann | node: ExprNode Ann );
@@ -88,7 +88,7 @@ type ExprNode Ann :=
   +| EBranchSum ( pat: Pat Ann | body: Expr Ann )*
   +| EBranchGuard ( guards: ( cond: Expr Ann | body: Expr Ann )* | fallback: Expr Ann );
 
-(* 最小コア 6 原子の Core IR *)
+(* 最小コア 6 原子の Core IR。再帰は式には置かず、プログラム(定義の組の列 CoreGroup*)の性質で表す *)
 type Core := ( ty: Type | node: CoreNode );
 
 type CoreNode :=
@@ -101,7 +101,9 @@ type CoreNode :=
   +| KSwitch ( scrut: Core | arms: CoreArm* )
   +| KProj ( idx: Int | target: Core )
   +| KLam ( param: Str | body: Core )
-  +| KRec ( self: Str | param: Str | body: Core )
   +| KConst CoreConst
   +| KPrim ( op: CorePrim | args: Core* );
+
+(* 定義の組。recursive の組の定義は、たがいに(自分も)名前で呼べる(連立方程式)。その値は KLam *)
+type CoreGroup := ( recursive: Bool | defs: ( name: Str | value: Core )* );
 ```
