@@ -2,8 +2,8 @@
 
 ## `()` と `∅`
 
-- `A +| ()`: 値か「値なし」の2択(取り出しの `?` の戻り値)。
-- `A +| ∅`: `A` と同型。
+- `u'A +| d'()`: 値か「値なし」の2択(取り出しの `?` の戻り値)。
+- `u'A +| d'∅`: `A` と同型。
 - `( A | () )`: `A` と同型。
 - `( A | ∅ )`: 構成できない。
 
@@ -29,12 +29,12 @@ type Annotation A := Value A +| ZeroMark +| Missing +| Unannotated;
 ```
 (++)  : (A* | A*) => A*;
 (mod) : (Num | Num) => Num;
-partition : (A => B +| C) => A* => ( kept: B* | dropped: C* );
-keep   : (A => B +| C) => A* => B*;
-drop   : (A => B +| C) => A* => C*;
-oneOf? : A* => A => A +| A;
-all?   : (A => A +| A)* => A => A +| A;
-any?   : (A => A +| A)* => A => A +| A;
+partition : (A => u'B +| d'C) => A* => ( kept: B* | dropped: C* );
+keep   : (A => u'B +| d'C) => A* => B*;
+drop   : (A => u'B +| d'C) => A* => C*;
+oneOf? : A* => A => u'A +| d'A;
+all?   : (A => u'A +| d'A)* => A => u'A +| d'A;
+any?   : (A => u'A +| d'A)* => A => u'A +| d'A;
 ```
 
 条件に合う要素を残すには `keep p?` と書きます。後置の `p?~` は廃止しました。
@@ -66,9 +66,9 @@ Index.start : Index;   (* FromStart 0 *)
 Index.end   : Index;   (* FromEnd 0 *)
 Index.of    : Int => Index;   (* +1 -> FromStart 0, -1 -> FromEnd 0, 0 -> Invalid *)
 
-in?    : Range Int => Int => Int +| Int;
-at?    : Index => A* => A +| ();
-slice? : Range Index => A* => A* +| ();
+in?    : Range Int => Int => u'Int +| d'Int;
+at?    : Index => A* => u'A +| d'();
+slice? : Range Index => A* => u'A* +| d'();
 ```
 
 `slice?` と `at?` は内部で0始まり半開区間 `[start, end)`(`0 <= start <= end <= len`)に正規化します。
@@ -110,9 +110,9 @@ f"{s}"               ==>  s
 concat        : Str* => Str;
 join          : Str => Str* => Str;
 lenBytes      : Str => Int;
-sliceSpan?    : (Str | Span) => Str +| ();
-unconsScalar? : Str => (Char | Str) +| ();   (* Phase 1 *)
-uncons?       : Str => (Str | Str) +| ();    (* Phase 2 *)
+sliceSpan?    : (Str | Span) => u'Str +| d'();
+unconsScalar? : Str => u'(Char | Str) +| d'();   (* Phase 1 *)
+uncons?       : Str => u'(Str | Str) +| d'();    (* Phase 2 *)
 bytes         : Str => Byte*;
 scalars       : Str => Char*;
 graphemes     : Str => Str*;
