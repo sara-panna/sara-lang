@@ -34,7 +34,7 @@ type LexState := (
 
 ## 中間表現の型設計(注釈付き Surface AST と Core IR)
 
-「そろえる」段と型検査で同じ意味の木を共有できるよう、`Expr Ann` のように注釈型をパラメータ化します。展開の段で 6 原子の Core へ落とし、Perceus の使用回数解析を単純にするため `KLet` で順評価の束縛を明示します。
+「そろえる」段と型検査で同じ意味の木を共有できるよう、`Expr Ann` のように注釈型をパラメータ化します。展開の段で 7 原子の Core へ落とし、Perceus の使用回数解析を単純にするため `KLet` で順評価の束縛を明示します。
 
 ```
 (* そろえる -> 型検査で差し替える注釈 *)
@@ -88,7 +88,7 @@ type ExprNode Ann :=
   +| EBranchSum ( pat: Pat Ann | body: Expr Ann )*
   +| EBranchGuard ( guards: ( cond: Expr Ann | body: Expr Ann )* | fallback: Expr Ann );
 
-(* 最小コア 6 原子の Core IR。再帰は式には置かず、プログラム(定義の組の列 CoreGroup*)の性質で表す *)
+(* 最小コア 7 原子の Core IR。再帰は式には置かず、プログラム(定義の組の列 CoreGroup*)の性質で表す *)
 type Core := ( ty: Type | node: CoreNode );
 
 type CoreNode :=
@@ -97,6 +97,7 @@ type CoreNode :=
   +| KApp ( func: Core | arg: Core )
   +| KUnit
   +| KTuple Core*
+  +| KList Core*                                         (* <a, b>。横の積。和ではない *)
   +| KInject ( tag: Int | payload: Core )
   +| KSwitch ( scrut: Core | arms: CoreArm* )
   +| KProj ( idx: Int | target: Core )
