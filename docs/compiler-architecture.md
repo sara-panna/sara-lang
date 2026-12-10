@@ -43,4 +43,6 @@ sara に関することを .sara で書くライブラリを、さらり(リポ�
 
 ファイルの先頭の印 `(*# core #*)` の `core` は、この `core/` が定義する言語の名前です(Racket の `#lang` と同じ形)。
 
-まだ決めていないこと: cotta の `prelude.sara` と `core_eval.sara` をさらりの正本にするか。そのとき cotta はさらりを読むか、写しを持つか。
+core eval の正本は、さらりの `eval/core_eval.sara` です(2026-12-10)。cotta は写しを持ちます(`sara2c/tests/core_eval.sara` と、OCaml の `stage0/core.ml`)。
+
+まだ決めていないこと: cotta の `prelude.sara` をさらりの正本にするか。
