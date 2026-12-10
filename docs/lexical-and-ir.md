@@ -98,13 +98,20 @@ type CoreNode :=
   +| KUnit
   +| KTuple Core*
   +| KList Core*                                         (* <a, b>。横の積。和ではない *)
-  +| KInject ( tag: Int | payload: Core )
+  +| KInject ( sum: Int | tag: Int | payload: Core )   (* 和の番号(型の名前の代わり)と、その中の位置 *)
   +| KSwitch ( scrut: Core | arms: CoreArm* )
+  +| KGuard ( arms: GuardArm* | fallback: Core )     (* テストで腕を 1 本選ぶ。腕は並列で順番がない *)
   +| KProj ( idx: Int | target: Core )
   +| KOpen ( names: Str* | target: Core | body: Core )   (* 束を開く t -> (x | y) |-> body。成分の数が名前の数と違えば止まる *)
   +| KLam ( param: Str | body: Core )
   +| KConst CoreConst
-  +| KPrim ( op: CorePrim | args: Core* );
+  +| KPrim ( op: CorePrim | args: Core* );            (* 値を作る演算だけ(算術、Cons) *)
+
+(* Core は真偽を持たない。比べることと、リストが空でないか聞くことは、値を作らない「テスト」で、KGuard の中にだけ置く。
+   全部の腕の引数を評価してから、テストを全部調べる。成り立つ腕が 1 つならその腕(受け取るものを name に結ぶ)、
+   なければ fallback、2 つ以上なら実行時に止まる *)
+type GuardArm := ( test: CoreTest | args: Core* | name: Str | body: Core );
+type CoreTest := Eq +| Lt +| Uncons;    (* Eq と Lt の腕は () を、Uncons の腕は (先頭 | 残り) を受け取る *)
 
 (* 定義の組。recursive の組の定義は、たがいに(自分も)名前で呼べる(連立方程式)。その値は KLam *)
 type CoreGroup := ( recursive: Bool | defs: ( name: Str | value: Core )* );
