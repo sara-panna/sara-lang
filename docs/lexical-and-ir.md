@@ -100,6 +100,7 @@ type CoreNode :=
   +| KInject ( tag: Int | payload: Core )
   +| KSwitch ( scrut: Core | arms: CoreArm* )
   +| KProj ( idx: Int | target: Core )
+  +| KOpen ( names: Str* | target: Core | body: Core )   (* 束を開く t -> (x | y) |-> body。成分の数が名前の数と違えば止まる *)
   +| KLam ( param: Str | body: Core )
   +| KConst CoreConst
   +| KPrim ( op: CorePrim | args: Core* );
