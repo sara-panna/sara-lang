@@ -1,6 +1,6 @@
 # コンパイラ構成
 
-さらさら記法の実装・ブートストラップ(セルフホスト)・実用的な書き心地を支えるための、コンパイラの内部構成です。Lexer は表記ゆれ(Unicode / IME / 2次元風分岐)に対応します。字句と中間表現の型は [lexical-and-ir.md](lexical-and-ir.md)、Formatter と IDE 補助は sara-notation の docs/02a-formatter-and-ide.md にあります。
+sara の実装・ブートストラップ(セルフホスト)・実用的な書き心地を支えるための、コンパイラの内部構成です。Lexer は表記ゆれ(Unicode / IME / 2次元風分岐)に対応します。字句と中間表現の型は [lexical-and-ir.md](lexical-and-ir.md)、Formatter と IDE 補助は sara-notation の docs/02a-formatter-and-ide.md にあります。
 
 ## 全体パイプラインとブートストラップ方針
 
