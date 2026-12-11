@@ -20,7 +20,7 @@ type Annotation A := Value A +| ZeroMark +| Missing +| Unannotated;
 双方向型検査(infer と check)で解決します。単独の `.ident` は定数かコンストラクタだけです。
 
 - 期待型 `T` の `T.ident` を参照します(`.start`、`.Ruby`、`.ModeC`)。
-- 入力レコードの項目は `_.ident` と書きます(例: `*[ ( reading: _.reading | pos: _.pos ) ]`)。
+- 入力レコードの項目は `_.ident` と書きます(例: `map fn [ ( reading: _.reading | pos: _.pos ) ]`)。
 - `T.ident` がなければコンパイルエラーです。
 - 区間は両端を `Range T` の `T` で検査します。`Index` が期待される場所で、左辺が位置(`.start`、`.end`、Index の値)なら位置の足し引きです(右辺は Int)。数リテラルだけの式は先に Int として計算してから `Index.of` に変換し、0 はエラーです。たとえば `at? (0 - 1)` は末尾です。Int の変数は暗黙変換せず、`.start + i` か `i -> Index.of` と書きます。
 
