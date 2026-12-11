@@ -175,4 +175,4 @@ cotta の stage0(インタプリタ)と sara2c(ISO C23 への変換器)を実装
 
 確定していない項目は、上の「案」だけです(cotta の実装から出た提案を含む)。
 
-> 補足: [コアと実行モデル](core-and-execution-model.md) の冒頭にあるとおり、v3.1 から戻した記述は今の仕様と食い違う場合があります。また sara-notation の docs/02a-formatter-and-ide.md には「保留」と「案」の項目(失敗の道の表示、カーソル位置で行が上下しない空きの確保など)が残っています。
+> 補足: [コアと実行モデル](core-and-execution-model.md) の冒頭にあるとおり、v3.1 から戻した記述は今の仕様と食い違う場合があります。また [formatter-and-ide.md](formatter-and-ide.md) には「保留」と「案」の項目(失敗の道の表示、カーソル位置で行が上下しない空きの確保など)が残っています。

@@ -1,6 +1,6 @@
 # Compiler Architecture
 
-The internal structure of the compiler, built to support implementing sara, bootstrapping it (self-hosting), and a practical writing feel. The Lexer copes with variations in notation (Unicode / IME / two-dimensional-style branches). The types for lexing and the intermediate representation are in [lexical-and-ir.md](lexical-and-ir.md), and the Formatter and IDE support are in [docs/en/02a-formatter-and-ide.md](https://github.com/sara-panna/sara-notation/blob/main/docs/en/02a-formatter-and-ide.md) of sara-notation.
+The internal structure of the compiler, built to support implementing sara, bootstrapping it (self-hosting), and a practical writing feel. The Lexer copes with variations in notation (Unicode / IME / two-dimensional-style branches). The types for lexing and the intermediate representation are in [lexical-and-ir.md](lexical-and-ir.md), and the Formatter and IDE support are in [formatter-and-ide.md](formatter-and-ide.md).
 
 ## The overall pipeline and the bootstrapping policy
 

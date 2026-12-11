@@ -10,9 +10,11 @@
 | [Core and execution](core-and-execution-model.md) | the 7 atoms, as-if rule |
 | [Compiler](compiler-architecture.md) | pipeline stages |
 | [Lexing and IR](lexical-and-ir.md) | token and tree types |
+| [Requirements](requirements.md) | what it must satisfy |
+| [Formatter and IDE](formatter-and-ide.md) | tooling |
 
 > [!NOTE]
-> Japanese only: [open issues](../open-issues.md), [pipec status](../pipec-status.md).
+> Japanese only: [open issues](../open-issues.md), [pipec status](../pipec-status.md), [spec-in-sara](../spec-in-sara.md) (a trial of writing the spec as sara formulas).
 
 Notation, design thoughts, requirements: [sara-notation](https://github.com/sara-panna/sara-notation).
 

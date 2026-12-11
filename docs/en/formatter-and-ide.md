@@ -1,0 +1,41 @@
+# Formatter and IDE Support
+
+## Separating the duties of the Formatter and the Transformer
+
+To respect the writer's notation style while keeping things readable, formatting and notation conversion are separated clearly into different tools.
+
+- **Formatter (does not change style)**: takes a CST (a syntax tree that keeps the original notation and trivia such as comments and blank lines) and adjusts only indentation, line breaks, and whitespace. For the arms of a branch, it adds whitespace before `#` and `(` to align the `|->`. It does not rewrite symbol and name styles the writer chose, such as `→` / `->`, `↦` / `|->`, and `inU` / `上`.
+- **Layout standard**: a pipeline breaks lines at each step and flows vertically, and multi-line `( | )`, `< , >`, and `{ }` come close to a two-dimensional layout. So that it does not break because of the width difference between Unicode / Japanese and monospaced fonts, it basically uses indentation of a fixed width (such as 2 spaces) rather than aligning the right ends of symbols. A pipeline is one step per line, with `->` and `->?` aligned at the head of the line. The arms of `{ }` are lined up vertically, whitespace is added before `#` and `(` to align the `|->`, `-> {` is broken onto an independent line, and `};` is placed at the same indentation as that line. A long signature sum is folded vertically by putting `+|` at the head of the line (the upper rail first, with the lower failures following). The line width limit is 80 columns (proposal).
+- **Transformer (explicit style conversion)**: rewrites notation only when the user runs it explicitly (for example, conversion between ASCII ⇔ Unicode ⇔ Japanese-text style, converting full-width ASCII to half-width, export to Typst / LaTeX diagrams, and conversion between the hole `◦` inside an `fn` box ⇔ a name). Identifier-level conversion such as `inU` ⇔ `上` is run after type checking and name resolution, putting the result back into the CST by position (span), to prevent false hits on local variables.
+
+## Design policy of IDE support (LSP)
+
+Because the Formatter does not force a style, the following help is provided through LSP so that writing is comfortable and unhesitating in whichever notation you write.
+
+- **Symbol input completion and leading-dot completion**: besides Julia-style LaTeX / short-command input completion (`\to` → `→`, `\mapsto` → `↦`, `\hole` → `◦`, `\top` → `⊤`, `\in` → `∈`, and so on), it uses the expected type of the bidirectional type checking to suggest `.Ruby` / `.ModeC` / `.start` and so on when `.` is typed.
+- **Inlay hints and hover**: a type is shown faintly at the place where the name or value first appears. Always shown: the hole at the head of a definition and the types of arguments (for example `_(a: Float | b: Float | c: Float)`), names bound by patterns, `where` names (at the place of definition), and how `->?` is handled (as is / wrapped with `inU`). The type of the result of √D, of each element, of fields, and of `_` inside a condition appears on the line where the cursor is. Where `.IDENT` or `⊤` resolves to can be checked on hover.
+- **Coloring (by role, Idris style)**:
+
+| Target | Color |
+|---|---|
+| Types are blue | `oklch(50% 0.16 255)` |
+| Tags, strings, and numbers are red | `oklch(52% 0.18 25)` |
+| Function names are green | `oklch(50% 0.13 145)` |
+| Variables (inputs and locals are not distinguished) are purple | `oklch(48% 0.20 305)` |
+| Notes (the `#error` of `Down#error`) and the path of failure are amber | `oklch(58% 0.14 65)` |
+| Keywords are bold black | `oklch(22% 0 0)` |
+| Symbols and arrows (including decimal operators) are gray | `oklch(52% 0 0)` |
+| Comments are | `oklch(55% 0 0)` |
+| Other characters are | `oklch(30% 0 0)` |
+| Conditions and `else` have a pale blue-gray background | `oklch(93.5% 0.015 250)` |
+| The extent of a box (`*[ ]`, `/[ ]`, `fn [ ]`, and so on) has a pale purple background | `oklch(93.5% 0.022 300)` |
+
+> [!NOTE]
+> Color is an aid. The meaning does not change without color (it is not used on paper).
+
+- **Telling written characters from aids**: written characters are shown upright, and italics and underlines are not used (italics would look like characters the IDE added). Hints the IDE adds are small gray characters on a pale gray background `oklch(95.5% 0 0)`, and the hints for ① and ② appear at the lower right like mathematical subscripts.
+- **Display of holes and arrows (the text of the body is not changed)**: a lone `_` that is not part of a name is shown as a hole `◦` at the middle height, without an underline. The color is the variable purple for the hole of an input, and the color of the body for the hole of a flowing value. `->` is `→`, `|->` is `↦`, and `->?` is a long arrow with a ✓ floating above the shaft. The width stays the number of the original characters, so columns do not shift. The IDE replaces by looking at the syntax, and does not change what is inside strings and comments. When the cursor is next to it, it goes back to the original characters (proposal). For the web and terminals there is an experimental font, PN Mono Demo Arrow, that produces the same shapes (it uses OpenType calt. The font also replaces inside strings and comments).
+- **Calling the Transformer through Code Actions**: for a selection or a whole file, one action can run "convert to Unicode notation", "convert to ASCII notation", "convert to Japanese-text notation", "expand the hole `◦` into a name receiver", and so on.
+- **Live preview of the paper notation (2-D)**: shows the function at the cursor in a side pane in real time as a Typst / SVG two-dimensional diagram, so that while editing in one dimension you can keep checking the paper representation, which is the original.
+- **Showing the path of failure (proposal)**: only when a note is written on the `Down` marker (`Down#error`; a note for humans like `Up#List`, not checked by the compiler), draws the path of failure toward that `{ }` as an amber line. Without a note, no path is shown. The text that is saved and the paper notation do not change. The path appears at the end of each line of a `->?` chain. A name that ends with `?` sends its own failure line from the right next to that `?`, and joins the line below the row with a smooth right-down-right curve (the line is about 16 pt below the center of the characters, and line spacing is widened by 14 pt). On a `->?` line, a hole (○) is placed at the lower right of the name and a line is drawn straight to the right. This is the line along which an earlier failure passes through. The first `?` name of a chain has no pass-through line and shows only its own failure line. The right ends of the lines are aligned, no arrowhead is added, and they end with a black dot (●). Where the path enters: a hole is placed at the lower right of the `#error` of `Down#error` in the `{ }`, a line is drawn to the right from it, and it joins the hole of `_` with an arrowhead rising to the right (45 degrees). When it follows the `->` of a function that receives both (one that takes `Str +| Str` as an argument), the path is lifted up to the right and joins the right end of that `->` (with the same curvature as the outgoing curve). But `-> {` is broken onto an independent line, so it does not join, and each line of the chain ends with ●. The entrance of `Down#error` takes care of entering the arm. For color, the note (`#error`) and the path (lines, dots, holes) are the same amber, separate from the purple of variables. The arms of `{ }` are lined up vertically, `-> {` is broken onto an independent line, and `}` is written on an independent line at the same indentation as that line. Vertical hooks, spanning two lines, S-shapes, markers on the right side, and fades are not used. **On hold**: whether to always reserve the space so that lines do not move up and down depending on whether the cursor is there.
+- **Future idea (a two-dimensional interactive IDE)**: show the rails of a branch as lines, and make the operation of placing `}` a merge. If you do not place it, the value stays on the rail; `inU` / `inD` are entered automatically and written out explicitly in the text that is saved. The compiler's rules do not change. When continuing on a new line, we recommend closing once with `inU` / `inD` and opening again.

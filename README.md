@@ -80,7 +80,10 @@ flowchart LR
 | Core and execution | [core-and-execution-model](docs/en/core-and-execution-model.md) | [core-and-execution-model](docs/core-and-execution-model.md) |
 | Compiler | [compiler-architecture](docs/en/compiler-architecture.md) | [compiler-architecture](docs/compiler-architecture.md) |
 | Lexing and IR | [lexical-and-ir](docs/en/lexical-and-ir.md) | [lexical-and-ir](docs/lexical-and-ir.md) |
+| Requirements | [requirements](docs/en/requirements.md) | [requirements](docs/requirements.md) |
+| Formatter and IDE | [formatter-and-ide](docs/en/formatter-and-ide.md) | [formatter-and-ide](docs/formatter-and-ide.md) |
 | Open issues | | [open-issues](docs/open-issues.md) |
+| Trial: spec as sara formulas | | [spec-in-sara](docs/spec-in-sara.md) |
 
 How to write it on paper: [sara-notation](https://github.com/sara-panna/sara-notation). Both doc sets are ready for GitHub Pages (not published yet).
 
