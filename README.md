@@ -2,7 +2,7 @@
 
 ![spec](https://img.shields.io/badge/spec-v3.3-blue) ![status](https://img.shields.io/badge/status-experimental-orange)
 
-> **sara: a pipeline-first language.** Write left to right. Run it, compile it to C, or typeset it.
+> **sara: a pipeline-first language.** Write left to right. Run it, compile it to C, or convert it to Typst.
 > This is the place to start.
 
 ```
@@ -31,7 +31,7 @@ main = (<3, 2, 1> | "奇数")
 |---|---|---|
 | runs | interpreter and REPL | `isara` |
 | runs | compile to ISO C23 (the first target; others are being considered) | `sara2c` |
-| runs | typeset as the paper notation (writes Typst source) | `sara2typst` |
+| runs | convert to Typst, which renders the paper notation | `sara2typst` |
 | not yet | type checker: signatures are read, not checked | |
 | considering | `sara2rust`, `sara2go`, ... | |
 
