@@ -4,7 +4,7 @@
 
 > **The specification of sara**, a pipeline-first language written in sara notation.
 
-## ✨ Syntax at a glance
+## Syntax at a glance
 
 | Symbol | Meaning |
 |---|---|
@@ -24,7 +24,7 @@ xs -> at? (.start + i)        (* i-th item, 1-based, or nothing *)
 x  -> ∈ [0, 10)?              (* is x in [0, 10)? *)
 ```
 
-## 🏗️ From source to output
+## From source to output
 
 ```mermaid
 flowchart LR
@@ -33,7 +33,7 @@ flowchart LR
   C --> Y["Transformer"]
 ```
 
-## 📚 The spec
+## The spec
 
 | | English | 日本語 |
 |---|---|---|
@@ -48,7 +48,7 @@ flowchart LR
 > [!NOTE]
 > The reference implementation ([cotta](https://github.com/sara-panna/cotta)) does not cover the whole spec yet. Both doc sets are ready for GitHub Pages (not published yet).
 
-## 🔗 Related
+## Related
 
 [sara-notation](https://github.com/sara-panna/sara-notation) · [cotta](https://github.com/sara-panna/cotta) · [saralib-std](https://github.com/sara-panna/saralib-std)
 
