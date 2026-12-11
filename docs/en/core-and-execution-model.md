@@ -36,13 +36,15 @@ This is a rule that allows freedom of implementation, and it does not change the
 
 ## The 7 atoms of the minimal core
 
-1. Sequential composition `->`
-2. Parallel bundle `( A | B )` and `()`
-3. Exclusive branch `{ A ; B }` (splits a sum) and tests (choose one from a bundle of arms)
-4. Projection `#1` `#2`
-5. Boxes and recursion (closure creation, `(!)`, `rec`)
-6. Constants and primitives
-7. List `< a, b >` (added on 2026-12-10)
+| # | Atom | Role |
+|---|---|---|
+| 1 | sequential composition `->` | flow |
+| 2 | parallel bundle `( A \| B )` and `()` | vertical product |
+| 3 | exclusive branch `{ A ; B }` and tests | split a sum; a test chooses one arm from a bundle |
+| 4 | projection `#1` `#2` | take a component |
+| 5 | boxes and recursion | closure creation, `(!)`, `rec` |
+| 6 | constants and primitives | |
+| 7 | list `< a, b >` | horizontal product (added 2026-12-10) |
 
 A list is not a sum but a horizontal product. Where the parallel bundle `( )` is a vertical product (things that exist at the same time and flow in parallel, with a length decided by the type), the list `< >` is a horizontal product (things in order, with a length not decided by the type, and components of the same type). It is finite, and all of it is there at once. When an infinite sequence is needed, put the rest in `[ ]` (a lazy box), or handle it with a stream at the I/O boundary. What splits a list is the test `uncons` (one is called from the bundle of arms `( fn [ (head | rest) |-> … ] | fn [ () |-> … ] )`). A sum appears only when made into a value in std by `(:)? := uncons (Up | Down)` (`A* => u'(A | A*) +| d'()`). Before, a list was represented by `up (head | rest)` / `down ()`, and `(:)?` was a mechanism that did nothing, but it confused a value of success with the list (`up (1 | <>)` looks like `<1>`), so it was put into the core. The four kinds of brackets `()` `{}` `[]` `<>` each have one job in the core too.
 

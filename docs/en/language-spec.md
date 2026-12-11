@@ -22,15 +22,26 @@ Core is a part of sara, and every form of Core has a way to be written in sara. 
 
 ## Symbols
 
-- `->` pipeline composition. `=>` the function arrow of types. `|->` receiving a pattern (arms of a branch, and inside `fn [ ]`). `-> : type` is a type memo (the value passes through unchanged and the type is checked).
-- `_` hole. `()` is the empty value. There is no dedicated symbol for discarding a value, and silently discarding a value in the middle of a flow is a compile error (except at the head of a lane and of a branch arm).
-- `( ... | ... )` parallel bundle, tuple, and labeled record. Each lane is evaluated independently.
-- `⊤` / `transpose`: from `Aⁿ` to `A*`. Applied to `(A*)*` it transposes a matrix.
-- `{ ... ; ... }` exclusive branch.
-- `[ ... ]` / `「 ... 」` lazy box (runs when put on an arrow). Prefixed with `fn` it is a function that takes input; prefixed with `*`, `/`, or `\` it is a higher-order operation gate.
-- `< a, b, c >` list. Empty is `<>`, and a single element is `<a>`. No trailing comma. The comparison `<` needs whitespace before and after, so a `<` with no whitespace right after it begins a list (`rev <1, 2>`).
-- `:=` definition. `=` equality of discrete values. `=.` equality of decimals. There is no `==`.
-- `.IDENT` leading-dot notation.
+| Symbol | Meaning |
+|---|---|
+| `->` | pipeline composition |
+| `=>` | function arrow of types |
+| `\|->` | receive a pattern (arms of a branch, inside `fn [ ]`) |
+| `-> : type` | type memo (the value passes unchanged and the type is checked) |
+| `_` | hole |
+| `()` | the empty value |
+| `( ... \| ... )` | parallel bundle, tuple, labeled record; each lane is evaluated independently |
+| `⊤` / `transpose` | from `Aⁿ` to `A*`; on `(A*)*` it transposes a matrix |
+| `{ ... ; ... }` | exclusive branch |
+| `[ ... ]` / `「 ... 」` | lazy box (runs when put on an arrow). With `fn` in front it is a function that takes input; with `*`, `/`, `\` it is a higher-order gate |
+| `< a, b, c >` | list; empty `<>`, one element `<a>`; no trailing comma |
+| `:=` | definition |
+| `=` / `=.` | equality of discrete values / of decimals (there is no `==`) |
+| `.IDENT` | leading-dot notation |
+
+> [!IMPORTANT]
+> There is no symbol for discarding a value, and silently discarding a value mid-flow is a compile error (except at the head of a lane and of a branch arm).
+> The comparison `<` needs whitespace on both sides, so a `<` with no whitespace after it starts a list (`rev <1, 2>`).
 
 ## Numbers and literals
 
@@ -41,20 +52,26 @@ Core is a part of sara, and every form of Core has a way to be written in sara. 
 
 ## Precedence (strongest first)
 
-1. Atomic expressions: literals, identifiers, `_`, brackets, `.ident`, `u.field`, `u.1`, ①–⑳, ⓐ–ⓩ (left-associative)
-2. Postfix `?` (non-associative). In one dimension, map and folds are written with the named functions `map`, `foldl`, `foldr` (the paper roofs such as `*┌──` are paper-only notation; 2026-12-11)
-3. Juxtaposition application `f x` (left-associative)
-4. `⊤` (right-associative)
-5. `*` `/` `*.` `/.` `mod` (left-associative)
-6. `+` `-` `+.` `-.` (left-associative)
-7. `++` (right-associative)
-8. `..=` `..<` (non-associative)
-9. `in` `∈` and comparisons (non-associative, chaining forbidden)
-10. `->` (left-associative)
-11. `pat |-> body` (right-associative)
-12. `:=`, `rec name :=` (non-associative)
+| # | Form | Assoc. |
+|---|---|---|
+| 1 | atoms: literals, identifiers, `_`, brackets, `.ident`, `u.field`, `u.1`, ①–⑳, ⓐ–ⓩ | left |
+| 2 | postfix `?` | none |
+| 3 | juxtaposition application `f x` | left |
+| 4 | `⊤` | right |
+| 5 | `*` `/` `*.` `/.` `mod` | left |
+| 6 | `+` `-` `+.` `-.` | left |
+| 7 | `++` | right |
+| 8 | `..=` `..<` | none |
+| 9 | `in` `∈` and comparisons | none (no chaining) |
+| 10 | `->` | left |
+| 11 | `pat \|-> body` | right |
+| 12 | `:=`, `rec name :=` | none |
 
-`mod`, `++`, and comparisons need whitespace before and after. There are no negative number literals and no unary `-`. Write `0 - 1` and `0.0 -. 1.5`. The end of an index is `.end`, and the one before it is `.end - 1`. Membership is written in the form `x -> ∈ interval?`, and the `?` of other conditions is attached to a bracketed expression. The form `x ∈ [0, 10)?`, with a left side, is an error.
+- In one dimension, map and folds are the named functions `map`, `foldl`, `foldr` (the paper roofs such as `*┌──` are paper-only; 2026-12-11).
+- `mod`, `++`, and comparisons need whitespace on both sides.
+- No negative literals and no unary `-`. Write `0 - 1` and `0.0 -. 1.5`.
+- The end of an index is `.end`; the one before it is `.end - 1`.
+- Membership is `x -> ∈ interval?`. The `?` of other conditions goes on a bracketed expression. `x ∈ [0, 10)?` with a left side is an error.
 
 ## Application
 
