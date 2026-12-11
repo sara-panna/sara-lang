@@ -18,7 +18,7 @@ These lines are from the spec. The reference implementation does not cover all o
 - Runtime and WASI boundary, compiler structure
 - Open issues
 
-The spec is written in Japanese: start at [docs/index.md](docs/index.md) (set up for GitHub Pages, not published yet).
+Read it in English at [docs/en/index.md](docs/en/index.md), or in Japanese (the original, with open issues) at [docs/index.md](docs/index.md). Both are set up for GitHub Pages; not published yet.
 
 ## Related
 
