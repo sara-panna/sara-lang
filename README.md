@@ -2,7 +2,50 @@
 
 ![spec](https://img.shields.io/badge/spec-v3.3-blue) ![status](https://img.shields.io/badge/status-experimental-orange)
 
-> **The specification of sara**, a pipeline-first language written in sara notation.
+> **sara: a pipeline-first language.** Write left to right. Run it, compile it to C, or typeset it.
+> This is the place to start.
+
+```
+xs -> keep (_ mod 2 = 0)?     (* keep the even ones *)
+xs -> at? (.start + i)        (* i-th item, 1-based, or nothing *)
+x  -> ∈ [0, 10)?              (* is x in [0, 10)? *)
+```
+
+## Try it
+
+The tools are in [cotta](https://github.com/sara-panna/cotta). You need OCaml 4.14+ and dune.
+
+```bash
+git clone https://github.com/sara-panna/cotta && cd cotta
+dune build
+./_build/default/stage0/isara.exe stage0/example.sara
+```
+
+```
+main = (<3, 2, 1> | "奇数")
+```
+
+## What works today
+
+| Status | What | Tool |
+|---|---|---|
+| runs | interpreter and REPL | `isara` |
+| runs | compile to ISO C23 (the first target; others are being considered) | `sara2c` |
+| runs | typeset as the paper notation (writes Typst source) | `sara2typst` |
+| not yet | type checker: signatures are read, not checked | |
+| considering | `sara2rust`, `sara2go`, ... | |
+
+> [!NOTE]
+> Early and experimental. The tools do not cover the whole spec yet.
+
+## The repositories
+
+```mermaid
+flowchart LR
+  N["sara-notation<br/>the paper notation"] --> L["sara-lang<br/>start here: spec"]
+  L --> C["cotta<br/>the tools"]
+  S["saralib-std<br/>libraries in sara"] --> C
+```
 
 ## Syntax at a glance
 
@@ -17,12 +60,6 @@
 | `[ ... ]` | lazy box (`fn [ ... ]` takes input) |
 | `< a, b >` | list |
 | `A +\| E` | two rails: success or failure |
-
-```
-xs -> keep (_ mod 2 = 0)?     (* keep the even ones *)
-xs -> at? (.start + i)        (* i-th item, 1-based, or nothing *)
-x  -> ∈ [0, 10)?              (* is x in [0, 10)? *)
-```
 
 ## From source to output
 
@@ -45,11 +82,6 @@ flowchart LR
 | Lexing and IR | [lexical-and-ir](docs/en/lexical-and-ir.md) | [lexical-and-ir](docs/lexical-and-ir.md) |
 | Open issues | | [open-issues](docs/open-issues.md) |
 
-> [!NOTE]
-> The reference implementation ([cotta](https://github.com/sara-panna/cotta)) does not cover the whole spec yet. Both doc sets are ready for GitHub Pages (not published yet).
-
-## Related
-
-[sara-notation](https://github.com/sara-panna/sara-notation) · [cotta](https://github.com/sara-panna/cotta) · [saralib-std](https://github.com/sara-panna/saralib-std)
+How to write it on paper: [sara-notation](https://github.com/sara-panna/sara-notation). Both doc sets are ready for GitHub Pages (not published yet).
 
 *Made w/ sarang ♥*
