@@ -1,26 +1,29 @@
 # sara-lang
 
-sara-lang is an implementation of sarasara notation
+The specification of **sara**, a pipeline-first language written in sara notation.
+(sara-lang is an implementation of sarasara notation.)
+
+```
+xs -> keep (_ mod 2 = 0)?          (* keep the even ones *)
+xs -> at? (.start + i)             (* i-th item, 1-based, or nothing *)
+x  -> ∈ [0, 10)?                   (* is x in [0, 10)? *)
+```
+
+These lines are from the spec. The reference implementation does not cover all of it yet.
+
+## What the spec covers
+
+- Syntax and lexing, types and the standard library
+- The core language and the execution model (values behave as copies, implementations may share)
+- Runtime and WASI boundary, compiler structure
+- Open issues
+
+The spec is written in Japanese: start at [docs/index.md](docs/index.md) (set up for GitHub Pages, not published yet).
+
+## Related
+
+- [sara-notation](https://github.com/sara-panna/sara-notation): the notation, design thoughts, requirements
+- [cotta](https://github.com/sara-panna/cotta): interpreter `isara`, compiler `sara2c`, typesetter `sara2typst`
+- [saralib-std](https://github.com/sara-panna/saralib-std): libraries for sara, written in sara
 
 Made w/ sarang ♥
-
----
-
-言語 sara(さらさら記法で書く言語。以前は PN, Pipe Notation)の実装の仕様です。字句と構文、型と標準ライブラリ、ランタイム、コアと実行モデル、コンパイラ構成を扱います。
-
-記法そのもの(設計思想、紙面記法、要件定義)は `sara-notation`(さらさら記法)にあります。
-
-| ファイル | 内容 |
-|---|---|
-| [docs/language-spec.md](docs/language-spec.md) | 字句と構文 (SPEC v3.3) |
-| [docs/types-and-stdlib.md](docs/types-and-stdlib.md) | 型と標準ライブラリ |
-| [docs/runtime-and-wasi.md](docs/runtime-and-wasi.md) | ランタイムと WASI(C23 ABI、WIT 境界) |
-| [docs/core-and-execution-model.md](docs/core-and-execution-model.md) | コアと実行モデル(v3.1 から) |
-| [docs/compiler-architecture.md](docs/compiler-architecture.md) | コンパイラ構成 |
-| [docs/lexical-and-ir.md](docs/lexical-and-ir.md) | 字句と中間表現の型 |
-| [docs/open-issues.md](docs/open-issues.md) | 未決事項 |
-| [docs/pipec-status.md](docs/pipec-status.md) | 旧 pipec(Python)の現状と仕様との差 |
-
-出典: Google Docs「PN 言語 まとめ(統合版)」(2026-12-09 時点)の 03 系のタブと、未決事項、pipec の現状。
-
-関連: `sara-panna/sara-notation`(概要・紙面記法・要件定義)、`sara-panna/cotta`(stage0 の OCaml 処理系と旧 pipec の参考実装)。
