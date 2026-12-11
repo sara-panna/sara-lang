@@ -83,6 +83,7 @@ flowchart LR
 | Requirements | [requirements](docs/en/requirements.md) | [requirements](docs/requirements.md) |
 | Formatter and IDE | [formatter-and-ide](docs/en/formatter-and-ide.md) | [formatter-and-ide](docs/formatter-and-ide.md) |
 | Open issues | | [open-issues](docs/open-issues.md) |
+| Research notes | | [research-notes](docs/research-notes.md) |
 | Trial: spec as sara formulas | | [spec-in-sara](docs/spec-in-sara.md) |
 
 How to write it on paper: [sara-notation](https://github.com/sara-panna/sara-notation). Both doc sets are ready for GitHub Pages (not published yet).

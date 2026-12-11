@@ -18,4 +18,5 @@
 | [formatter-and-ide.md](formatter-and-ide.md) | 整形と IDE 補助 |
 | [spec-in-sara.md](spec-in-sara.md) | 試作: 仕様を sara の式で書いて、日本語へ移す(AI の案) |
 | [open-issues.md](open-issues.md) | 未決事項 |
+| [research-notes.md](research-notes.md) | 調べたこと: メモリ管理、畳み込み、文字と言語 |
 | [pipec-status.md](pipec-status.md) | 旧 pipec(Python)の現状と仕様との差 |
