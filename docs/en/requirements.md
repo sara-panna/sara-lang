@@ -20,7 +20,7 @@ Match the order in which people think, and run efficiently with zero-copy UTF-8 
 |---|---|
 | Order of processing | write left to right with `->` and prefix higher-order boxes |
 | Extract and exclude | build `keep` and `drop` on `partition` |
-| Inline predicates | `oneOf?`, `all?`, `any?`, `(_ mod 2 = 0)?` |
+| Inline predicates | `in xs?`, `all?`, `any?`, `(_ mod 2 = 0)?` |
 | Symbols | definition `:=`, equality `=`; `++` for lists only; remainder `mod`; strings joined by `concat` / `join` and `f"..."` |
 | "Nothing" | no null, no truthy / falsy; use `Opt A`, `Res A E`, `Annotation A` |
 | Ordinals and ranges | 1-based (0 forbidden) with `.start` / `.end`; ranges `..=` / `..<`; `in` / `∈` |
@@ -36,13 +36,13 @@ Match the order in which people think, and run efficiently with zero-copy UTF-8 
 | FR-05 | **1-based and relative**: the start is 1, the end is `.end`. 0 is rejected. `Index.start` / `Index.end` and add / subtract |
 | FR-06 | **Leading dot**: resolve `.IDENT` from the expected type |
 | FR-07 | **Intervals and membership**: `Range A` is shared by `in` / `∈` and `slice?` |
-| FR-08 | **Sensors**: `partition`, `keep`, `drop`, `oneOf?`, `all?`, `any?`, and inline predicates are standard |
+| FR-08 | **Sensors**: `partition`, `keep`, `drop`, `in?`, `all?`, `any?`, and inline predicates are standard |
 | FR-09 | **Separate types**: distinguish `()` and `∅`; express missing and unmarked with `Opt`, `Res`, `Annotation` |
 | FR-10 | **Corpus module**: keep `std.lang` apart from the core |
 | FR-11 | **External analyzers**: an analyzer with a large dictionary is an external provider, converted to UTF-8 byte Spans at the boundary |
 | FR-12 | **Match the paper**: holes, `⊤`, higher-order boxes, sensor branches, and `\|->` map to one dimension without loss |
 | FR-13 | **Application and definition**: `f x`, `fn`, `rec` (mutual recursion grouped with `and`) (see the note below) |
-| FR-14 | **Two rails**: open the content of `A +\| E` with `{ }`. `->?` advances the success side on two rails. Return success or failure with `inU` / `inD`; a function that returns success or failure has a name ending in `?`. The condition `?` flows the input to both sides |
+| FR-14 | **Two rails**: open the content of `A +\| E` with `{ }`. `->?` advances the success side on two rails. Return success or failure with `inU` / `inD`; a function that returns success or failure carries a mark. A question, whose lower lane carries the input or `()`, has a name ending in `?`, and the `?` is written at the end of the call (`x -> same y?`). An attempt, whose lower lane carries a reason for failure, has a name starting with `try` (`tryParse`). The condition `?` flows the input to both sides |
 | FR-15 | **Boxes**: a `[ ... ]` with no marker holds back evaluation and runs when put on an arrow. A function that takes input is `fn [ ... ]`. Results are not remembered |
 | FR-16 | **Errors**: silently discarding a value mid-flow, negative literals and unary `-`, and out-of-range literals are compile errors. Integer overflow is a runtime error (index arithmetic: NFR-06) |
 | FR-17 | **Not provided**: automatic distributive law, record update syntax, a symbol for discarding values |
@@ -59,7 +59,7 @@ x -> ∈ (0, 10]?;
 xs -> keep (_ mod 2 = 0)?;
 xs -> at? (.start + i);
 xs -> slice? (.start + 1 ..= .end - 1);
-fruits -> keep (oneOf? <"リンゴ", "ミカン">);
+fruits -> keep (in <"リンゴ", "ミカン">?);
 
 (* Zero-copy cutting with a Span obtained from an external analyzer *)
 text -> ja.tokenize .ModeC
