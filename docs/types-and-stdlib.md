@@ -68,7 +68,7 @@ Index.end   : Index;   (* FromEnd 0 *)
 Index.of    : Int => Index;   (* +1 -> FromStart 0, -1 -> FromEnd 0, 0 -> Invalid *)
 
 in?    : Range Int => Int => u'Int +| d'Int;   (* x -> in [0, 10)? *)
-in?    : A* => A => u'A +| d'A;               (* x -> in xs?。どちらにするかは設定の型で決める *)
+in?    : A* => A => u'A +| d'A;               (* x -> in xs?。どちらにするかは設定の型で決める(静的ディスパッチ) *)
 at?    : Index => A* => u'A +| d'();
 slice? : Range Index => A* => u'A* +| d'();
 ```

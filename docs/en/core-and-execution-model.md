@@ -71,6 +71,7 @@ Core is a typed language. A Core that does not pass the check is not Core. Type 
 - Comparing values of different types with `=` is a compile error (comparing has no meaning in the typed semantics; 2026-12-10).
 - The type of `x` in `fn [ x |-> … ]` is decided from outside (the signature if it is at the head of a definition, and `(head | rest)` and `()` if it is an arm of `uncons`). An `fn` whose type is not decided from outside does not pass the check.
 - Where a function with type variables is used, the type variables are filled in from the type at that place. The only type variables left undecided are those that do not affect the meaning (parametricity).
+- **What the type can decide, the type decides (static dispatch; 2026-12-12).** When one name has several definitions for different types, and the type at that place narrows them to one, that one is chosen at compile time. If it does not narrow to one, it is a compile error. Choosing by looking at a value's type at runtime (dynamic dispatch) is not done. Examples: a bare constructor `.Red` is decided by the expected type, and `x -> in r?` and `x -> in xs?` choose the definition of `in?` by whether the setting is a range or a list.
 
 The meaning is typed (Church style), and execution does not look at types (Curry style). The execution systems of Core (the evaluator and sara2c) guarantee the following two.
 
