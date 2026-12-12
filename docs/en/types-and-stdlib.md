@@ -138,7 +138,7 @@ Embedded parts are only of type Str.
 
 ## std.str
 
-Only operations that could break Str's invariants are placed in Core; what can be written in sara is written in std (2026-12-11).
+Only operations that could break Str's invariants are placed in Core; what can be written in sara is written in std (2026-12-11). What users are likely to use is placed in std (2026-12-12).
 
 In Core:
 
@@ -158,12 +158,13 @@ Written in sara in std:
 join          : Str => Str* => Str;
 uncons?       : Str => u'(Str | Str) +| d'();    (* Phase 2 *)
 scalars       : Str => Char*;
+bytes         : Str => Byte*;
 graphemes     : Str => Str*;
 nfc           : Str => Str;
 nfd           : Str => Str;
 ```
 
-`bytes : Str => Byte*` cannot be written with the current Core operations alone. Whether to put it in Core is decided together with how to hold `Byte` (undecided).
+`bytes` cannot be written with the current Core operations alone. Which operation to add to Core so that std's `bytes` can be written is decided together with how to hold `Byte` (undecided).
 
 ## std.lang
 

@@ -138,7 +138,7 @@ f"{s}"               ==>  s
 
 ## std.str
 
-Str の不変条件を壊しうる操作だけを Core に置き、sara で書けるものは std に書きます(2026-12-11)。
+Str の不変条件を壊しうる操作だけを Core に置き、sara で書けるものは std に書きます(2026-12-11)。使う人が多そうなものは std に置きます(2026-12-12)。
 
 Core に置くもの:
 
@@ -158,12 +158,13 @@ std に sara で書くもの:
 join          : Str => Str* => Str;
 uncons?       : Str => u'(Str | Str) +| d'();    (* Phase 2 *)
 scalars       : Str => Char*;
+bytes         : Str => Byte*;
 graphemes     : Str => Str*;
 nfc           : Str => Str;
 nfd           : Str => Str;
 ```
 
-`bytes : Str => Byte*` は、いまの Core の操作だけでは書けません。Core に置くか、`Byte` をどう持つかと一緒に決めます(未決)。
+`bytes` は、いまの Core の操作だけでは書けません。std の `bytes` を書くために Core にどんな操作を足すかは、`Byte` をどう持つかと一緒に決めます(未決)。
 
 ## std.lang
 
