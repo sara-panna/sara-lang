@@ -32,12 +32,13 @@ Resolved by bidirectional type checking (infer and check). A lone `.ident` is on
 partition : (A => u'B +| d'C) => A* => ( kept: B* | dropped: C* );
 keep   : (A => u'B +| d'C) => A* => B*;
 drop   : (A => u'B +| d'C) => A* => C*;
-oneOf? : A* => A => u'A +| d'A;
 all?   : (A => u'A +| d'A)* => A => u'A +| d'A;
 any?   : (A => u'A +| d'A)* => A => u'A +| d'A;
 ```
 
 To keep the elements that satisfy a condition, write `keep p?`. The postfix `p?~` has been abolished.
+
+Membership in a list is written `x -> in xs?` (see "Index and Range" below for the types of `in?`; it replaces the former `oneOf?`; 2026-12-12).
 
 Example: `sortBy` using `partition`. The condition is written only once, so you cannot make a mistake in a `<` and `>=` pair. Elements with the same key keep their original order. `<p>` is placed in the middle stage, with the left and right columns joining it.
 
@@ -66,7 +67,8 @@ Index.start : Index;   (* FromStart 0 *)
 Index.end   : Index;   (* FromEnd 0 *)
 Index.of    : Int => Index;   (* +1 -> FromStart 0, -1 -> FromEnd 0, 0 -> Invalid *)
 
-in?    : Range Int => Int => u'Int +| d'Int;
+in?    : Range Int => Int => u'Int +| d'Int;   (* x -> in [0, 10)? *)
+in?    : A* => A => u'A +| d'A;               (* x -> in xs?; which one is decided by the type of the setting *)
 at?    : Index => A* => u'A +| d'();
 slice? : Range Index => A* => u'A* +| d'();
 ```

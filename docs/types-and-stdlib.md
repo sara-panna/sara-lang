@@ -32,12 +32,13 @@ type Annotation A := Value A +| ZeroMark +| Missing +| Unannotated;
 partition : (A => u'B +| d'C) => A* => ( kept: B* | dropped: C* );
 keep   : (A => u'B +| d'C) => A* => B*;
 drop   : (A => u'B +| d'C) => A* => C*;
-oneOf? : A* => A => u'A +| d'A;
 all?   : (A => u'A +| d'A)* => A => u'A +| d'A;
 any?   : (A => u'A +| d'A)* => A => u'A +| d'A;
 ```
 
 条件に合う要素を残すには `keep p?` と書きます。後置の `p?~` は廃止しました。
+
+リストに入っているかは `x -> in xs?` と書きます(`in?` の型は下の「Index と Range」。前の `oneOf?` の代わり。2026-12-12)。
 
 例: `partition` を使った `sortBy` です。条件を1回だけ書くので、`<` と `>=` の対を書き間違えません。同じキーの要素は元の順番のままです。`<p>` は真ん中の段に置き、左右の列がそこにつながる形にします。
 
@@ -66,7 +67,8 @@ Index.start : Index;   (* FromStart 0 *)
 Index.end   : Index;   (* FromEnd 0 *)
 Index.of    : Int => Index;   (* +1 -> FromStart 0, -1 -> FromEnd 0, 0 -> Invalid *)
 
-in?    : Range Int => Int => u'Int +| d'Int;
+in?    : Range Int => Int => u'Int +| d'Int;   (* x -> in [0, 10)? *)
+in?    : A* => A => u'A +| d'A;               (* x -> in xs?。どちらにするかは設定の型で決める *)
 at?    : Index => A* => u'A +| d'();
 slice? : Range Index => A* => u'A* +| d'();
 ```

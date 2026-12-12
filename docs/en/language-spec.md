@@ -71,7 +71,7 @@ Core is a part of sara, and every form of Core has a way to be written in sara. 
 - `mod`, `++`, and comparisons need whitespace on both sides.
 - No negative literals and no unary `-`. Write `0 - 1` and `0.0 -. 1.5`.
 - The end of an index is `.end`; the one before it is `.end - 1`.
-- Membership is `x -> ∈ interval?`. The `?` of other conditions goes on a bracketed expression. `x ∈ [0, 10)?` with a left side is an error.
+- Membership is `x -> ∈ interval?` or `x -> in xs?` (it also works on lists; 2026-12-12). The `?` of other conditions goes on a bracketed expression. The `?` of a question name goes at the end of the call (see "Marks on names" below). `x ∈ [0, 10)?` with a left side is an error.
 
 ## Application
 
@@ -169,7 +169,7 @@ At the end of the right side of a definition you can write exactly one `where ( 
 
 ## Branches
 
-In `{ Up |-> a ; Down |-> b }`, the content of each rail is passed to its arm. The condition `?` gives the input itself to both sides, and the extracting `?` gives the extracted value to the T side and `()` to the F side. The content of `u'A +| d'E` cannot be used until it is opened with `{ }`. `->?` advances the success side keeping the two rails (if the next name ends with `?`, success or failure is returned by that processing; otherwise it is wrapped in `inU`). The `_` in `Tag(pat) |-> rhs` is the content with one tag peeled off. The content does not flow by itself, so to flow it, write `_ ->`. A note for humans can be attached to the `Up` / `Down` markers with `#` (`Up#List`), and the compiler does not check it. Whitespace before `#` and `(` does not change the meaning. A branch that ends with `else` is a condition guard. An arm that uses the input receives it with one of `_`, ①②, or a pattern, and a form that puts only a function (such as `Down |-> inD`) is an error.
+In `{ Up |-> a ; Down |-> b }`, the content of each rail is passed to its arm. The condition `?` gives the input itself to both sides, and the extracting `?` gives the extracted value to the T side and `()` to the F side. The content of `u'A +| d'E` cannot be used until it is opened with `{ }`. `->?` advances the success side keeping the two rails (if the next processing carries the question mark `?` or the attempt mark `try`, success or failure is returned by that processing; otherwise it is wrapped in `inU`; see "Marks on names" below). The `_` in `Tag(pat) |-> rhs` is the content with one tag peeled off. The content does not flow by itself, so to flow it, write `_ ->`. A note for humans can be attached to the `Up` / `Down` markers with `#` (`Up#List`), and the compiler does not check it. Whitespace before `#` and `(` does not change the meaning. A branch that ends with `else` is a condition guard. An arm that uses the input receives it with one of `_`, ①②, or a pattern, and a form that puts only a function (such as `Down |-> inD`) is an error.
 
 ### Two-way splits and tests (2026-12-10)
 
@@ -194,11 +194,29 @@ The names of tests do not carry `?`. They do not return success or failure as a 
 (:)? := uncons (Up | Down);
 ```
 
-Writing `xs -> (:)? -> { Up(h | t) |-> a ; Down |-> b }` makes the compiler expand std and fold it into `xs -> uncons ( fn [ (h | t) |-> a ] | fn [ () |-> b ] )`. No boxes of `Up` / `Down` are made. When returning a two-rail as a value or connecting with `->?`, use the form with `?`. The `?` of a name is the mark of "returns a two-rail as a value".
+Writing `xs -> (:)? -> { Up(h | t) |-> a ; Down |-> b }` makes the compiler expand std and fold it into `xs -> uncons ( fn [ (h | t) |-> a ] | fn [ () |-> b ] )`. No boxes of `Up` / `Down` are made. When returning a two-rail as a value or connecting with `->?`, use the form with `?`. The `?` of a name is the mark of "returns a two-rail as a value". A function whose lower lane carries a reason for failure gets the `try` mark instead of `?` (see "Marks on names" below).
 
 **Comparison only inside guards and sensors.** `a = b` and `a < b` can be written only in the condition of a condition guard `{ (a = b)? -> … ; else -> … }` or inside a sensor `(◦ < 10)?`. Writing them anywhere else is a compile error (there is no boolean to hold the result of the comparison). When you want to keep the answer of a comparison as a value, make it a two-rail with a sensor (`(◦ = b)?` is `A => u'A +| d'A`).
 
 **There is no test that asks an open type at runtime.** "Is this a list?" is decided by the type at compile time (`(:)?` can ask only a list, and asking anything else is a compile error). For an `A` that can hold anything, there is no mechanism (like `instanceof`) to inspect the type of the content at runtime. It would break what the signature promised about `A` (that the content of `A` is not touched). Which case of a sum it is can be told by the tag stamped when the value was made. A lower lane with type names lined up (`d'ParseErr +| d'EvalErr`) is a closed list in which every possible type is listed in the signature, so it is allowed to be split by type names (see "Partial pattern matching" below).
+
+### Marks on names: the question `?` and the attempt `try` (2026-12-12)
+
+A function that returns a two-rail as a value gets one of two marks, depending on what comes in its lower lane.
+
+| Mark | What comes in the lower lane | Examples |
+| --- | --- | --- |
+| question `?` | the input itself, or `()`. The answer was only "no"; it is not a failure | `same?`, `nth?`, `lookup?`, `in?`, `(:)?`, sensors `(condition)?` |
+| attempt `try` | a reason for failure (`ParseErr`, `Fault`, ...) | `tryParse`, `tryEval`, `tryLookup` |
+
+- **A question is treated like a sensor.** It answers in the form of the condition `?` (the input on both sides) or the extracting `?` (the extracted value up, `()` down).
+- **The `?` of a question goes at the end of the call.** The declaration is `same? : A => A => u'A +| d'A;`, and a use is written `x -> same y?`, read as "is x the same as y?". With no settings, write the name as it is, as in `xs -> (:)?`. `nth 3?`, `lookup k?` and `in xs?` have the same shape.
+- **Telling them apart**: when the head name of a call is not found without `?` but is found with `?`, the `?` at the end of the call is that name's mark. `keep even?` passes `even?` to `keep`, because `keep` exists. Defining the same name both with and without `?` is an error.
+- **The `try` mark**: a name that starts with `try` and whose next character is not a lowercase ASCII letter (`tryEval`, `try読む`). `trying` has no mark.
+- **A function that always goes down gets no mark** (`fail`). Placed after `->?` it would be wrapped in `inU` and the types would not fit, so return it from an arm of `{ }`.
+- After `->?`, a question (a call ending in `?`) or an attempt (a `try` name) is left to decide success or failure itself (flat); without a mark it is wrapped in `inU` (lift).
+
+Background: before, both functions that can fail and questions were marked by one `?` in the name (`same?`, `fail?`, the evaluator's `lookup?`). Things whose lower lane carries a reason and things whose lower lane does not had the same mark, and read aloud, "ask" and "try" were mixed. A `!` on the name was also floated, but following Julia's `tryparse`, things that can fail were split off as `try`.
 
 ### Rules of `->?`
 
@@ -206,7 +224,7 @@ Writing `xs -> (:)? -> { Up(h | t) |-> a ; Down |-> b }` makes the compiler expa
 2. What can be placed after it is only a function (a name or a call); anything else is an error.
 3. The `+|` of types is a sum (any one), and has no order (`A +| B` and `B +| A` are the same type). What decides the upper and lower lanes is not the arrangement of `+|` but the marks. `u'T` is the upper lane and `d'T` is the lower lane (declared in std as `typealias u'T := Up T;`). A sum without marks (`type 色 := Red +| Green +| Blue;`) has neither an upper nor a lower. To make a two-rail, write the marks. There is one upper; two is a compile error. The set of reasons for failure is lined up in the lower lane by name (type). The inside of the lower lane is an unordered `{ }`, split by type names (see "Partial pattern matching" below; exhaustiveness is checked). When two or more types are lined up in the lower lane, use only types declared with `type` (`d'Str +| d'Int` cannot be written). A value of a declared type carries the tag stamped when it was made (the number of the sum and the tag), so the number of the sum serves as the name of the type as it is, and no new tag is needed (2026-12-10). The set of failures is written only in a flat form. The `Down` type is added to the lower lane for each link of the chain (example: `run : Str => u'Str +| d'ParseErr +| d'EvalErr +| d'ShowErr`). The same name in the same lane is merged into one (`d'Str +| d'Str` is `d'Str`), and it is a compile error only when the same name has a different content type. Upper and lower are not merged even if the content type is the same. `u'() +| d'()` is two values, and even if the element type is `()` with `at?`, you can tell whether it was inside or outside the range (to avoid the collapse of undefined and null into one in JSON). The sum in a signature is not omitted but written explicitly. The IDE shows it in a flat form with marks. `|` is parallel (product), and `+|` is a sum (one or the other). `mapDown : (E => F) => (u'A +| d'E) => (u'A +| d'F)` is an arbitrary tool that changes only the content of `Down`, and `f` is a function that does not fail (the name is provisional).
 
-The `[a, b]`, `[a, b)`, `(a, b]`, `(a, b)` right after `in` / `∈` become a `Range`.
+The `[a, b]`, `[a, b)`, `(a, b]`, `(a, b)` right after `in` / `∈` become a `Range`. If what follows `in` / `∈` is a list, it is membership in the list (`x -> in <"リンゴ", "ミカン">?`; it replaces the former `oneOf?`; 2026-12-12).
 
 ### Partial pattern matching (2026-12-10)
 
