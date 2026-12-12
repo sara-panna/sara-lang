@@ -114,7 +114,7 @@ An implicit insertion of `_ ->` into `( f | g )` is not done. A lane that takes 
 
 The components of a bundle (tuples and labeled records) can be taken out by position or by name.
 
-- **By position**: `_.1`, `_.2`, …, `_.n` (1-based). On paper they are also written with the circled numbers ①–⑳, with the same meaning. Position can be used even when the bundle has labels (for a labeled bundle, the order of declaration). A position out of range is a type-check error.
+- **By position**: `_.1`, `_.2`, …, `_.n` (1-based). On paper they are also written with the circled numbers ①–⑳, with the same meaning. Position can be used even when the bundle has labels, and also for a named bundle (a type with one tag). The order is the order declared in `type` (2026-12-12). With `type Arm := Arm ( sum: Int | tag: Int | bind: Str | body: Core );`, `_.1` is sum and `_.4` is body. A position out of range is a type-check error.
 - **By name**: `_.name`. On paper, the hole subscript `◦_name`.
 - **Circled letters**: for a one-letter name, `ⓐ`–`ⓩ` and `Ⓐ`–`Ⓩ` can be used, with the same meaning as `_.a`. They can be used only when the input type has a component labeled `a`, and otherwise are a type-check error (for example when the signature binds `a` to the input, as in `(a: Float | b: Float | c: Float) => …`). A variable `a` is accessed by writing `a`, and a hole is always about the input, so `ⓐ` is never mixed up with a variable.
 
@@ -212,16 +212,29 @@ A function that returns a two-rail as a value gets one of two marks, depending o
 - **A question is treated like a sensor.** It answers in the form of the condition `?` (the input on both sides) or the extracting `?` (the extracted value up, `()` down).
 - **The `?` of a question goes at the end of the call.** The declaration is `same? : A => A => u'A +| d'A;`, and a use is written `x -> same y?`, read as "is x the same as y?". With no settings, write the name as it is, as in `xs -> (:)?`. `nth 3?`, `lookup k?` and `in xs?` have the same shape.
 - **Telling them apart**: when the head name of a call is not found without `?` but is found with `?`, the `?` at the end of the call is that name's mark. `keep even?` passes `even?` to `keep`, because `keep` exists. Defining the same name both with and without `?` is an error.
-- **The `try` mark**: a name that starts with `try` and whose next character is not a lowercase ASCII letter (`tryEval`, `try読む`). `trying` has no mark.
+- **The `try` mark**: a name that starts with `try` and whose next character is not a lowercase ASCII letter (`tryEval`, `try読む`, and `try` itself). `trying` has no mark.
 - **A function that always goes down gets no mark** (`fail`). Placed after `->?` it would be wrapped in `inU` and the types would not fit, so return it from an arm of `{ }`.
 - After `->?`, a question (a call ending in `?`) or an attempt (a `try` name) is left to decide success or failure itself (flat); without a mark it is wrapped in `inU` (lift).
+- **Marking a nameless function.** A `fn [ ]` has no name, so it carries no mark. To pass a `fn` that returns success or failure to `->?`, wrap it in std's `try`. `try` only returns the function it receives, and `try (fn [ ])` is a call whose name is `try`, so it carries the attempt mark (2026-12-12). Arms that only pass the lower lane along (`Down(m) |-> m -> inD`) then need not be written.
+
+```
+(* before *)
+closedBy? sep close item := _ -> sepBy? sep item -> {
+  Up(xs | st) |-> st -> expect? close -> { Up(st2) |-> (xs | st2) -> inU ; Down(m) |-> m -> inD } ;
+  Down(m) |-> m -> inD
+};
+
+(* after: "read them separated, and if that works, try closing with close, and if that works, return xs and the rest" *)
+closedBy? sep close item := _ -> sepBy? sep item
+  ->? try (fn [ (xs | st) |-> st -> expect? close ->? fn [ st2 |-> (xs | st2) ] ]);
+```
 
 Background: before, both functions that can fail and questions were marked by one `?` in the name (`same?`, `fail?`, the evaluator's `lookup?`). Things whose lower lane carries a reason and things whose lower lane does not had the same mark, and read aloud, "ask" and "try" were mixed. A `!` on the name was also floated, but following Julia's `tryparse`, things that can fail were split off as `try`.
 
 ### Rules of `->?`
 
 1. If the left side is not a two-rail, it is a compile error.
-2. What can be placed after it is only a function (a name or a call); anything else is an error.
+2. What can be placed after it is only a function (a name, a call, or `fn [ ]`); anything else is an error. An unmarked `fn [ ]` is wrapped in `inU` (lift). To leave success or failure to the `fn`, write `try (fn [ ])` (see "Marks on names" above; 2026-12-12).
 3. The `+|` of types is a sum (any one), and has no order (`A +| B` and `B +| A` are the same type). What decides the upper and lower lanes is not the arrangement of `+|` but the marks. `u'T` is the upper lane and `d'T` is the lower lane (declared in std as `typealias u'T := Up T;`). A sum without marks (`type 色 := Red +| Green +| Blue;`) has neither an upper nor a lower. To make a two-rail, write the marks. There is one upper; two is a compile error. The set of reasons for failure is lined up in the lower lane by name (type). The inside of the lower lane is an unordered `{ }`, split by type names (see "Partial pattern matching" below; exhaustiveness is checked). When two or more types are lined up in the lower lane, use only types declared with `type` (`d'Str +| d'Int` cannot be written). A value of a declared type carries the tag stamped when it was made (the number of the sum and the tag), so the number of the sum serves as the name of the type as it is, and no new tag is needed (2026-12-10). The set of failures is written only in a flat form. The `Down` type is added to the lower lane for each link of the chain (example: `run : Str => u'Str +| d'ParseErr +| d'EvalErr +| d'ShowErr`). The same name in the same lane is merged into one (`d'Str +| d'Str` is `d'Str`), and it is a compile error only when the same name has a different content type. Upper and lower are not merged even if the content type is the same. `u'() +| d'()` is two values, and even if the element type is `()` with `at?`, you can tell whether it was inside or outside the range (to avoid the collapse of undefined and null into one in JSON). The sum in a signature is not omitted but written explicitly. The IDE shows it in a flat form with marks. `|` is parallel (product), and `+|` is a sum (one or the other). `mapDown : (E => F) => (u'A +| d'E) => (u'A +| d'F)` is an arbitrary tool that changes only the content of `Down`, and `f` is a function that does not fail (the name is provisional).
 
 The `[a, b]`, `[a, b)`, `(a, b]`, `(a, b)` right after `in` / `∈` become a `Range`. If what follows `in` / `∈` is a list, it is membership in the list (`x -> in <"リンゴ", "ミカン">?`; it replaces the former `oneOf?`; 2026-12-12).

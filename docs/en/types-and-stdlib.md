@@ -55,6 +55,15 @@ rec sortBy k := _ -> (:)? -> {
 };
 ```
 
+## The attempt mark try (2026-12-12)
+
+```
+try : (A => u'B +| d'E) => A => u'B +| d'E;
+try f := f;
+```
+
+It returns the function it receives as it is. It is for putting the attempt mark on a nameless `fn [ ]`, so that `->?` leaves success or failure to it (`->? try (fn [ … ])`; see "Marks on names" in language-spec).
+
 ## Index and Range
 
 ```
