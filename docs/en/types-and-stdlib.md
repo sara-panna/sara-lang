@@ -20,7 +20,7 @@ type Annotation A := Value A +| ZeroMark +| Missing +| Unannotated;
 Resolved by bidirectional type checking (infer and check). A lone `.ident` is only a constant or a constructor.
 
 - It refers to `T.ident` for the expected type `T` (`.start`, `.Ruby`, `.ModeC`).
-- A field of the input record is written `_.ident` (example: `map fn [ ( reading: _.reading | pos: _.pos ) ]`).
+- A field of the input record is written `_.ident` (example: `map (fn [ ( reading: _.reading | pos: _.pos ) ])`).
 - If there is no `T.ident`, it is a compile error.
 - An interval is checked at both ends by the `T` of `Range T`. Where an `Index` is expected, if the left side is a position (`.start`, `.end`, or a value of Index), it is addition or subtraction of positions (the right side is Int). An expression of number literals only is first computed as an Int and then converted with `Index.of`, and 0 is an error. For example, `at? (0 - 1)` is the end. A variable of Int is not converted implicitly; write `.start + i` or `i -> Index.of`.
 
@@ -54,6 +54,26 @@ rec sortBy k := _ -> (:)? -> {
   Down |-> <>
 };
 ```
+
+## Map and folds (2026-12-11)
+
+```
+map        : (A => B) => [A* => B*];
+fold_left  : B => ((A | B) => B) => [A* => B];
+fold_right : ( ((A | B) => B) | (() => B) ) => [A* => B];
+```
+
+```
+xs -> map (fn [ _ + 1 ])
+xs -> fold_left 0 (fn [ (h | r) |-> r + h ])
+xs -> fold_right ( fn [ (h | r) |-> h + r ] | fn [ () |-> 0 ] )
+```
+
+- `fold_left` takes the initial value first and the step second.
+- `fold_right` takes the same bundle of arms as `uncons`. The upper arm receives the head and `r`, the rest already folded. The lower arm is for the empty list.
+- In both, the step's bundle is `(h | r)`: the element `h` coming from outside is on top, and the carried `r` is below.
+- The two have different shapes, so mixing them up stops at type checking. This avoids a computation whose answer depends on direction (such as matching brackets) passing the type check with only the answer changed.
+- All three are written in sara in std (not placed in Core). The material behind the decision is in "Folds and evaluation order" of the research notes (research-notes.md, Japanese only).
 
 ## The attempt mark try (2026-12-12)
 
@@ -102,6 +122,7 @@ slice? : Range Index => A* => u'A* +| d'();
 - Non-UTF-8 from outside (JS's UTF-16, OS paths, raw files) becomes `Bytes` or is replaced with U+FFFD at the boundary.
 - `Char` is a Unicode scalar value (excluding surrogates). `Span` is a half-open interval of UTF-8 bytes, `( start: Int | end: Int )`.
 - Comparison of strings (`=`, `!=`, `<`, `>`) is in the dictionary order of UTF-8 bytes.
+- A `Char` is compared with `=`. `<` cannot be used (compile error); to compare order, turn it into a number with `c -> codePoint` first. Numbers are rarely written by hand, so the function form is enough (2026-12-11).
 - The meaning of a value is a copy, but the implementation may hold it shared or as a sequence of parts (see "Meaning of values and freedom of implementation" in [core-and-execution-model.md](core-and-execution-model.md)). Whatever the representation, the conditions above do not change.
 
 ## Interpolated strings
@@ -117,32 +138,56 @@ Embedded parts are only of type Str.
 
 ## std.str
 
+Only operations that could break Str's invariants are placed in Core; what can be written in sara is written in std (2026-12-11).
+
+In Core:
+
 ```
-concat        : Str* => Str;
+concat         : Str* => Str;
+lenBytes       : Str => Int;
+sliceSpan?     : (Str | Span) => u'Str +| d'();
+unconsScalar?  : Str => u'(Char | Str) +| d'();   (* Phase 1 *)
+codePoint      : Char => Int;
+fromCodePoint? : Int => u'Char +| d'();           (* surrogates and out of range go down *)
+toStr          : Char => Str;
+```
+
+Written in sara in std:
+
+```
 join          : Str => Str* => Str;
-lenBytes      : Str => Int;
-sliceSpan?    : (Str | Span) => u'Str +| d'();
-unconsScalar? : Str => u'(Char | Str) +| d'();   (* Phase 1 *)
 uncons?       : Str => u'(Str | Str) +| d'();    (* Phase 2 *)
-bytes         : Str => Byte*;
 scalars       : Str => Char*;
 graphemes     : Str => Str*;
 nfc           : Str => Str;
 nfd           : Str => Str;
 ```
 
+`bytes : Str => Byte*` cannot be written with the current Core operations alone. Whether to put it in Core is decided together with how to hold `Byte` (undecided).
+
 ## std.lang
 
+Read with `use std.lang;` (2026-12-11; the original is `std/lang/lang.sara` in sarari).
+
 ```
+type 素材 := 音声 ( 標本: Int* | 毎秒: Int ) +| テキスト Str;
+type SpanItem A := ( span: Span* | value: A );
+type Step A := One (SpanItem A) +| Fork ((Step A)*)*;
 type LangTag := ( lang: Str | script: Opt Str | region: Opt Str );
+type 発話 表 韻 形 意 := ( 素材: 素材 | 言語: LangTag
+                       | 表記: (Step 表)* | 韻律: (Step 韻)* | 形態: (Step 形)* | 意味: (Step 意)* );
 type GlossKind := Ruby +| SoundNote +| TermDual +| Marginalia;
 type SurfaceUnit := Plain Str +| Annotated ( base: Str | gloss: Str | kind: GlossKind );
-type SpanItem A := ( span: Span | value: A );
-type Utterance P M S := ( lang: LangTag | raw: Str | script: SurfaceUnit* |
-    prosody: (SpanItem P)* | morphology: (SpanItem M)* | pragmatics: (SpanItem S)* );
 type AlignKind := Literal +| StructuralShift +| TermDual +| PragmaticGloss;
 type Alignment := ( src: Span* | tgt: Span* | kind: AlignKind | note: Str );
 type Parallel Src Tgt := ( source: Src | target: Tgt | links: Alignment* );
 ```
+
+- The base material (素材, material) is either speech (音声) or text (テキスト). The other medium is held as a layer.
+- The `span` of `SpanItem` is `Span*`, so one value can point at separated ranges, as with a German separable verb (aufstehen).
+- Ambiguity is held inside a layer: it forks with `Fork` and merges again inside the list of `Step`.
+- The four type arguments of `発話` (utterance) are the values of the layers 表記 (script), 韻律 (prosody), 形態 (morphology), and 意味 (meaning). Each language chooses the four; an unused layer is `()`.
+- `SpanItem` and `発話` are aliases of bundles (`type X := ( … )`). They are not wrapped in a constructor; a value is written as the bundle itself.
+- `TermDual` is in both `GlossKind` and `AlignKind`, so write it with the type, as in `AlignKind.TermDual`.
 
 Analyzers such as Sudachi are made external providers such as `std.lang.ja`. The segmentation granularity is specified with `.ModeA` / `.ModeB` / `.ModeC`, and offsets in scalar values are converted to Spans at the boundary.
