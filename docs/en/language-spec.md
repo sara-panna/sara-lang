@@ -114,7 +114,7 @@ An implicit insertion of `_ ->` into `( f | g )` is not done. A lane that takes 
 
 The components of a bundle (tuples and labeled records) can be taken out by position or by name.
 
-- **By position**: `_.1`, `_.2`, …, `_.n` (1-based). On paper they are also written with the circled numbers ①–⑳, with the same meaning. Position can be used even when the bundle has labels (for a labeled bundle, the order of declaration). A position out of range is a type-check error.
+- **By position**: `_.1`, `_.2`, …, `_.n` (1-based). On paper they are also written with the circled numbers ①–⑳, with the same meaning. Position can be used even when the bundle has labels, and also for a named bundle (a type with one tag). The order is the order declared in `type` (2026-12-12). With `type Arm := Arm ( sum: Int | tag: Int | bind: Str | body: Core );`, `_.1` is sum and `_.4` is body. A position out of range is a type-check error.
 - **By name**: `_.name`. On paper, the hole subscript `◦_name`.
 - **Circled letters**: for a one-letter name, `ⓐ`–`ⓩ` and `Ⓐ`–`Ⓩ` can be used, with the same meaning as `_.a`. They can be used only when the input type has a component labeled `a`, and otherwise are a type-check error (for example when the signature binds `a` to the input, as in `(a: Float | b: Float | c: Float) => …`). A variable `a` is accessed by writing `a`, and a hole is always about the input, so `ⓐ` is never mixed up with a variable.
 
