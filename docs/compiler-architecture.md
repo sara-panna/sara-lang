@@ -33,9 +33,9 @@ sara に関することを .sara で書くライブラリを、さらり(リポ�
 
 | 場所 | 中身 | Racket でいうと |
 |---|---|---|
-| `std/` | 使う人の標準(prelude の `二択` など) | `racket/base` |
-| `std/lang/` | std.lang(音声音韻 +\| テキストを底に、形態・統語・意味・語用を決めていく) | |
-| `core/` | Core という言語の定義と検証。いずれ core eval と sara2core も隣に置く | `syntax/`、`compiler/` |
+| `std/` | 使う人の標準(prelude の `二択` など)。直下のファイルは書かなくても読まれ、ほかは `use` で読む(2026-12-11) | `racket/base` |
+| `std/lang/` | std.lang(素材 = 音声 +\| テキストを底に、表記・韻律・形態・意味の層を持つ `発話`。2026-12-11) | |
+| `core/` | Core という言語の定義と検証と、sara2core(字句、構文、そろえる、型検査、展開。2026-12-12) | `syntax/`、`compiler/` |
 
 使う向きは `std <- std.lang <- core` の一方向です。`std` は `core` を知らないので、言語を拡張するコードもふつうの std を使えます。
 

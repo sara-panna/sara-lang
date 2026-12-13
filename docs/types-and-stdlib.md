@@ -20,7 +20,7 @@ type Annotation A := Value A +| ZeroMark +| Missing +| Unannotated;
 双方向型検査(infer と check)で解決します。単独の `.ident` は定数かコンストラクタだけです。
 
 - 期待型 `T` の `T.ident` を参照します(`.start`、`.Ruby`、`.ModeC`)。
-- 入力レコードの項目は `_.ident` と書きます(例: `map fn [ ( reading: _.reading | pos: _.pos ) ]`)。
+- 入力レコードの項目は `_.ident` と書きます(例: `map (fn [ ( reading: _.reading | pos: _.pos ) ])`)。
 - `T.ident` がなければコンパイルエラーです。
 - 区間は両端を `Range T` の `T` で検査します。`Index` が期待される場所で、左辺が位置(`.start`、`.end`、Index の値)なら位置の足し引きです(右辺は Int)。数リテラルだけの式は先に Int として計算してから `Index.of` に変換し、0 はエラーです。たとえば `at? (0 - 1)` は末尾です。Int の変数は暗黙変換せず、`.start + i` か `i -> Index.of` と書きます。
 
@@ -54,6 +54,26 @@ rec sortBy k := _ -> (:)? -> {
   Down |-> <>
 };
 ```
+
+## map と畳み込み(2026-12-11)
+
+```
+map        : (A => B) => [A* => B*];
+fold_left  : B => ((A | B) => B) => [A* => B];
+fold_right : ( ((A | B) => B) | (() => B) ) => [A* => B];
+```
+
+```
+xs -> map (fn [ _ + 1 ])
+xs -> fold_left 0 (fn [ (h | r) |-> r + h ])
+xs -> fold_right ( fn [ (h | r) |-> h + r ] | fn [ () |-> 0 ] )
+```
+
+- `fold_left` は初期値が先、一歩が後です。
+- `fold_right` は `uncons` と同じ腕の束を受けます。上の腕には先頭と、残りを畳んだもの `r` が来ます。下の腕は空のときです。
+- 一歩の束は、どちらも `(h | r)` です。外から来る要素 `h` が上、回していく `r` が下です。
+- 2つは形が違うので、取り違えると型の検査で止まります。向きで答えが変わる計算(かっこの対応など)で、型が通ったまま答えだけが変わることを避けるためです。
+- 3つとも std に sara で書きます(Core には置きません)。決めたときの材料は[調べたこと](research-notes.md)の「畳み込みと評価の順」にあります。
 
 ## 試みの印 try(2026-12-12)
 
@@ -102,6 +122,7 @@ slice? : Range Index => A* => u'A* +| d'();
 - 外部(JS の UTF-16、OS のパス、生ファイル)の非 UTF-8 は、境界で `Bytes` か U+FFFD 置換にします。
 - `Char` は Unicode スカラ値(サロゲートを除く)。`Span` は UTF-8 バイトの半開区間 `( start: Int | end: Int )`。
 - 文字列の比較(`=`、`!=`、`<`、`>`)は UTF-8 バイトの辞書順です。
+- `Char` は `=` で比べます。`<` は使えず(コンパイルエラー)、順を比べるときは `c -> codePoint` で番号にしてから比べます。番号を手で書くことは少ないので、関数の形で足りるとしました(2026-12-11)。
 - 値の意味はコピーですが、実装は共有や部品の並びで持ってよい([コアと実行モデル](core-and-execution-model.md)の「値の意味と実装の自由」)。表現が何であっても、上の条件は変わりません。
 
 ## 補間文字列
@@ -117,32 +138,57 @@ f"{s}"               ==>  s
 
 ## std.str
 
+Str の不変条件を壊しうる操作だけを Core に置き、sara で書けるものは std に書きます(2026-12-11)。使う人が多そうなものは std に置きます(2026-12-12)。
+
+Core に置くもの:
+
 ```
-concat        : Str* => Str;
+concat         : Str* => Str;
+lenBytes       : Str => Int;
+sliceSpan?     : (Str | Span) => u'Str +| d'();
+unconsScalar?  : Str => u'(Char | Str) +| d'();   (* Phase 1 *)
+codePoint      : Char => Int;
+fromCodePoint? : Int => u'Char +| d'();           (* サロゲートと範囲の外は下 *)
+toStr          : Char => Str;
+```
+
+std に sara で書くもの:
+
+```
 join          : Str => Str* => Str;
-lenBytes      : Str => Int;
-sliceSpan?    : (Str | Span) => u'Str +| d'();
-unconsScalar? : Str => u'(Char | Str) +| d'();   (* Phase 1 *)
 uncons?       : Str => u'(Str | Str) +| d'();    (* Phase 2 *)
-bytes         : Str => Byte*;
 scalars       : Str => Char*;
+bytes         : Str => Byte*;
 graphemes     : Str => Str*;
 nfc           : Str => Str;
 nfd           : Str => Str;
 ```
 
+`bytes` は、いまの Core の操作だけでは書けません。std の `bytes` を書くために Core にどんな操作を足すかは、`Byte` をどう持つかと一緒に決めます(未決)。
+
 ## std.lang
 
+`use std.lang;` で読みます(2026-12-11。正本はさらりの `std/lang/lang.sara`)。
+
 ```
+type 素材 := 音声 ( 標本: Int* | 毎秒: Int ) +| テキスト Str;
+type SpanItem A := ( span: Span* | value: A );
+type Step A := One (SpanItem A) +| Fork ((Step A)*)*;
 type LangTag := ( lang: Str | script: Opt Str | region: Opt Str );
+type 発話 表 韻 形 意 := ( 素材: 素材 | 言語: LangTag
+                       | 表記: (Step 表)* | 韻律: (Step 韻)* | 形態: (Step 形)* | 意味: (Step 意)* );
 type GlossKind := Ruby +| SoundNote +| TermDual +| Marginalia;
 type SurfaceUnit := Plain Str +| Annotated ( base: Str | gloss: Str | kind: GlossKind );
-type SpanItem A := ( span: Span | value: A );
-type Utterance P M S := ( lang: LangTag | raw: Str | script: SurfaceUnit* |
-    prosody: (SpanItem P)* | morphology: (SpanItem M)* | pragmatics: (SpanItem S)* );
 type AlignKind := Literal +| StructuralShift +| TermDual +| PragmaticGloss;
 type Alignment := ( src: Span* | tgt: Span* | kind: AlignKind | note: Str );
 type Parallel Src Tgt := ( source: Src | target: Tgt | links: Alignment* );
 ```
+
+- 底の素材は、音声かテキストのどちらかです。もう一方の媒体は層として持ちます。
+- `SpanItem` の `span` は `Span*` です。ドイツ語の分離動詞(aufstehen)のように、1つの値が離れた区間を指せます。
+- 曖昧さは層の中に持ちます。`Fork` で分かれ、`Step` の列の中でまた合流します。
+- `発話` の4つの型引数が、表記・韻律・形態・意味の層に入る値です。言語ごとに4つを選び、使わない層は `()` にします。
+- `SpanItem` と `発話` は束の別名です(`type X := ( … )`)。構成子に包まず、値は束をそのまま書きます。
+- `TermDual` は `GlossKind` と `AlignKind` の両方にあるので、使うときは `AlignKind.TermDual` のように型を付けて書きます。
 
 Sudachi などの解析器は `std.lang.ja` などの外部プロバイダにします。分割粒度は `.ModeA` / `.ModeB` / `.ModeC` で指定し、スカラ値のオフセットは境界で Span に変換します。

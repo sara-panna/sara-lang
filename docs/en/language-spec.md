@@ -20,6 +20,17 @@ The word in the mark is the name of the place that defines the language. `core` 
 
 Core is a part of sara, and every form of Core has a way to be written in sara. So the aim is that Core output by the compiler can be compiled and run as sara as it is.
 
+### use (2026-12-11)
+
+The standard (the files directly under `std/` of sarari) is read without being written. Other modules are read with `use`.
+
+```
+use std.lang;
+use core.types;
+```
+
+The `.` in the name separates places inside sarari (`core.types` is `types` in `core/`). The current implementation (cotta) allows `use` only at the head of a file (before code), and looks for `a/b.sara`, then `a/b/b.sara`. Where to look, and what happens when two definitions have the same name, are not yet decided in the spec.
+
 ## Symbols
 
 | Symbol | Meaning |
@@ -67,7 +78,7 @@ Core is a part of sara, and every form of Core has a way to be written in sara. 
 | 11 | `pat \|-> body` | right |
 | 12 | `:=`, `rec name :=` | none |
 
-- In one dimension, map and folds are the named functions `map`, `foldl`, `foldr` (the paper roofs such as `*┌──` are paper-only; 2026-12-11).
+- In one dimension, map and folds are the named functions `map`, `fold_left`, `fold_right` (the paper roofs such as `*┌──` are paper-only; 2026-12-11; their types are in "Map and folds" of [Types and the Standard Library](types-and-stdlib.md)).
 - `mod`, `++`, and comparisons need whitespace on both sides.
 - No negative literals and no unary `-`. Write `0 - 1` and `0.0 -. 1.5`.
 - The end of an index is `.end`; the one before it is `.end - 1`.
@@ -124,9 +135,21 @@ A position depends on the order of declaration of a labeled bundle. If you swap 
 
 `v -> (a | b) |-> body` opens the incoming bundle and gives names to its components. `v -> x |-> body` names the incoming value `x` as it is, without opening it (same as `(x) |->`; 2026-12-10). A name can be used only inside the body. A name of a standard constructor (such as `上`) cannot be used as a name.
 
+### Applying the same function to each lane: eachLane (2026-12-11)
+
+`(a | b | c) -> eachLane f` is the same as `(a -> f | b -> f | c -> f)`. It applies the same function to each lane of a bundle, and the number of lanes and their labels stay as they are. It has a name different from `map`, which applies to each element of a list (the lanes of a bundle are parallel components, not elements of a list).
+
+```
+(c | lo | hi) -> eachLane codePoint -> (x | l | h) |-> …
+```
+
+It can be used only where the number of lanes is known from the shape of the bundle.
+
 ## fn and rec
 
 `fn [ pattern |-> expr ]` and `fn [ expression that uses _ ]` are anonymous functions. A self-recursive definition requires `rec`, and a circular reference in a definition without `rec` is a compile error. For mutually calling functions, first declare the group as `rec even : Int => Str and odd : Int => Str;` (connect signatures with `and`), then define them one by one as `even := ...;` and `odd := ...;`. `rec` is not put on the members' definitions. Names and types (meanings) are declared above where they are used, and only the contents are below; this keeps the property of reading from top to bottom. Members may be defined anywhere below the declaration, with helper definitions in between (a member can use helpers above itself). From a definition outside the group, you cannot use a member until all of them are defined. If there is no definition for a declared member, it is an error. Only the outermost function definitions can be made a group. Tail calls inside a group do not grow the stack either. If a group cannot be formed, rewrite it as one recursive function that holds, as an argument, which one to run. Anonymous recursion is `rec [ self |-> expr ]`. A self-call in tail position (including the end of each arm of a branch) becomes a while loop.
+
+When `fn [ … ]` is put as an argument of a function, wrap it in parentheses (`xs -> map (fn [ _ + 1 ])`). `map fn [ … ]` would read as `map fn` (2026-12-11).
 
 A function that receives the pipeline's input starts its right side with `_`. This is not needed for `fn [ x |-> ... ]`, which receives by name, or for a definition that takes everything it needs as arguments on the left.
 
@@ -162,6 +185,8 @@ head2? := _ -> {
 Success and failure are always returned wrapped in `inU` / `inD`.
 
 `inU` / `inD` can be written `上` / `下` in Japanese-text notation (a different word from the swap `上下` of a 2-element bundle).
+
+`上` / `下` are defined in std with the type written, as in `上 := 二択.Up;`. A definition whose right side is only a constructor name (`赤 := Red;`) is an error; write `色.Red` with the type. A bare constructor name gets its type from the position where it is placed, and the right side of a definition has no such position. `Up` is not treated specially either (2026-12-12).
 
 ## where
 

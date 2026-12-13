@@ -33,9 +33,9 @@ The library that writes things about sara in .sara is called sarari (the reposit
 
 | Place | Contents | In Racket terms |
 |---|---|---|
-| `std/` | The standard for users (such as `二択` of the prelude) | `racket/base` |
-| `std/lang/` | std.lang (taking phonetics and phonology, or text, as the base, then deciding morphology, syntax, semantics, and pragmatics) | |
-| `core/` | The definition and checking of the language Core. In time, core eval and sara2core will be placed next to it | `syntax/`, `compiler/` |
+| `std/` | The standard for users (such as `二択` of the prelude). Files directly under it are read without being written; others are read with `use` (2026-12-11) | `racket/base` |
+| `std/lang/` | std.lang (the utterance `発話`, with the material speech +\| text as its base and layers for script, prosody, morphology, and meaning; 2026-12-11) | |
+| `core/` | The definition and checking of the language Core, and sara2core (lexing, parsing, tidying, type checking, lowering; 2026-12-12) | `syntax/`, `compiler/` |
 
 The direction of use is one way, `std <- std.lang <- core`. `std` does not know `core`, so code that extends the language can also use the ordinary std.
 
