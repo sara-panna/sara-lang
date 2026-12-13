@@ -85,6 +85,7 @@ flowchart LR
 | Open issues | | [open-issues](docs/open-issues.md) |
 | Research notes | | [research-notes](docs/research-notes.md) |
 | Trial: spec as sara formulas | | [spec-in-sara](docs/spec-in-sara.md) |
+| Technical inspirations | [inspirations](docs/en/inspirations.md) | [inspirations](docs/inspirations.md) |
 
 How to write it on paper: [sara-notation](https://github.com/sara-panna/sara-notation). Both doc sets are ready for GitHub Pages (not published yet).
 

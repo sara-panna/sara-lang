@@ -12,6 +12,7 @@
 | [Lexing and IR](lexical-and-ir.md) | token and tree types |
 | [Requirements](requirements.md) | what it must satisfy |
 | [Formatter and IDE](formatter-and-ide.md) | tooling |
+| [Technical inspirations](inspirations.md) | what was borrowed, from where |
 
 > [!NOTE]
 > Japanese only: [open issues](../open-issues.md), [pipec status](../pipec-status.md), [spec-in-sara](../spec-in-sara.md) (a trial of writing the spec as sara formulas).

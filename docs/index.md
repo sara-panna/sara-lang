@@ -4,7 +4,7 @@
 
 言語 sara(さらさら記法で書く言語。以前は PN, Pipe Notation)の実装の仕様です。字句と構文、型と標準ライブラリ、ランタイム、コアと実行モデル、コンパイラ構成を扱います。
 
-記法そのもの(設計思想、紙面記法、要件定義)は `sara-notation`(さらさら記法)にあります。
+記法そのもの(設計思想、紙面記法)は `sara-notation`(さらさら記法)にあります。
 
 | ファイル | 内容 |
 |---|---|
@@ -20,3 +20,4 @@
 | [open-issues.md](open-issues.md) | 未決事項 |
 | [research-notes.md](research-notes.md) | 調べたこと: メモリ管理、畳み込み、文字と言語 |
 | [pipec-status.md](pipec-status.md) | 旧 pipec(Python)の現状と仕様との差 |
+| [inspirations.md](inspirations.md) | 技術的な着想: どの数学や言語から何を借りたか、まだ取り入れていない案 |
