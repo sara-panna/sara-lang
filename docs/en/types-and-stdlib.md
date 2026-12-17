@@ -90,13 +90,13 @@ It returns the function it receives as it is. It is for putting the attempt mark
 type Index := FromStart Int +| FromEnd Int +| Invalid;
 type Bound A := Closed A +| Open A;
 type Range A := ( lo: Bound A | hi: Bound A );
-  (* (0, 10] is ( lo: 0 -> Open | hi: 10 -> Closed ). ..= is Closed at both ends, ..< is Open only at the upper end *)
+  (* 0 ..< 10 is ( lo: 0 -> Closed | hi: 10 -> Open ). ..= is Closed at both ends, ..< is Open only at the upper end *)
 
 Index.start : Index;   (* FromStart 0 *)
 Index.end   : Index;   (* FromEnd 0 *)
 Index.of    : Int => Index;   (* +1 -> FromStart 0, -1 -> FromEnd 0, 0 -> Invalid *)
 
-in?    : Range Int => Int => u'Int +| d'Int;   (* x -> in [0, 10)? *)
+in?    : Range Int => Int => u'Int +| d'Int;   (* x -> in (0 ..< 10)? *)
 in?    : A* => A => u'A +| d'A;               (* x -> in xs?; which one is decided by the type of the setting (static dispatch) *)
 at?    : Index => A* => u'A +| d'();
 slice? : Range Index => A* => u'A* +| d'();
