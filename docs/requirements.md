@@ -55,7 +55,7 @@
 ```
 msg := f"天({reading}) : {count -> show}";
 x -> in (0 ..< 10)?;
-x -> ∈ (0, 10]?;
+x -> ∈ (1 ..= 10)?;
 xs -> keep (_ mod 2 = 0)?;
 xs -> at? (.start + i);
 xs -> slice? (.start + 1 ..= .end - 1);
