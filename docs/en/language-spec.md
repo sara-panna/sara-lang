@@ -345,3 +345,27 @@ The `else` of a condition guard also means "none of the others", and is placed l
 **If two or more conditions hold at the same time, stop.** At runtime it stops with "two conditions held at the same time". The compiler finds overlaps it can find at compile time as much as possible (conditions that compare the same value with a constant, intervals such as `in (0 ..< 10)` and `in (10 ..< 20)`, and so on). The ideal is that all overlaps can be found by types alone. To write so that they do not overlap, the interval membership `x -> in (10 ..< 20)?` can be used.
 
 In Core, a test has only two arms, so a guard is built by stacking two-way tests. The order of stacking has no meaning, and the implementation may choose (as-if). The display (`isara --core`) shows it returned to a flat guard.
+
+## Paper and text
+
+How to write on paper is in sara-notation's [paper notation guide](https://github.com/sara-panna/sara-notation/blob/main/docs/en/01-paper-notation.md). That page uses paper forms only, so the one-dimensional forms you type are collected here (moved from the guide's side notes on 2026-12-13).
+
+| Paper | Text | Role |
+|---|---|---|
+| `→` | `->` | data pipeline |
+| `⇒` | `=>` | function arrow in types |
+| `↦` | `\|->` | take on the left, map to the expression on the right |
+| hole `◦` | `_` | seat for the value flowing in |
+| ①, ②, …, ⑳ (`◦_1`, `◦_2`) | `_.1`, `_.2`, …, `_.n` | take a bundle component by position |
+| `◦_name`, `ⓐ` for one letter | `_.name`, `_.a` | take a bundle component by name |
+| stacked in `( )` | `( … \| … )` | parallel bundle |
+| arms stacked in `{ }` | `{ … ; … }` | branch |
+| `⟨ ⟩` | `< >` (elements separated by commas) | list |
+| roof `┌──` (or `「 」`) | `[ ]` | lazy box, `fn` function |
+| `*┌──`, `↗┌──`, `↖┌──` | `map`, `fold_left`, `fold_right` | map and folds (see the note under precedence) |
+| 𝕋 at top right, 𝔽 at bottom right of a two-way branch | `Up`, `Down` | arms of a two-way branch |
+| `(h \| t)` right after 𝕋 | `Up(h \| t)` | name the contents in an arm |
+| a memo in place of 𝕋 / 𝔽 | `Up#List`, `Down#Empty` | memo for people |
+| a box placed on an arrow | `() -> b` | run the box |
+| `→✓` | `->?` | move only the success side, keeping two rails |
+| `→ 上` / `→ 下` | `-> inU` / `-> inD` | close an arm, keeping two rails |
