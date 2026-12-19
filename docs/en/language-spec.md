@@ -31,6 +31,30 @@ use core.types;
 
 The `.` in the name separates places inside sarari (`core.types` is `types` in `core/`). The current implementation (cotta) allows `use` only at the head of a file (before code), and looks for `a/b.sara`, then `a/b/b.sara`. Where to look, and what happens when two definitions have the same name, are not yet decided in the spec.
 
+### export (2026-12-19)
+
+The definitions a module shows to the outside are listed with `export` as the last statement of the file. `use` takes things in at the top; `export` shows things at the bottom.
+
+```
+use core.types;
+
+sumTo : Int => Int;
+…
+loop : Int => Int => Int;
+…
+
+export sumTo, loop;
+```
+
+- `export` can be written only at the end of a file (after the definitions, and after `main` if there is one). Following the top-to-bottom property that names are defined above where they are used, the listed names are already defined above. It may be split into several statements, but a definition after it is an error.
+- Names are written exactly as defined, including the question mark of a question (`export same?;`). A listed name must be defined in that file, and listing the same name twice is an error.
+- If there is at least one `export`, the definitions not listed belong to the module alone. They are not visible to a file that `use`s it, and defining the same name there does not clash (inside the module, its own definitions keep using each other).
+- A file without `export` shows all its definitions, as before.
+- Only value definitions are shown or hidden. `type` declarations and constructors are always visible for now.
+- When writing a library (cotta's `sara2c --lib`), the definitions listed in `export` are exposed to the outside language (such as Haskell) in the listed order. Each listed definition needs a signature whose types can be passed to the outside.
+
+Background: three forms were compared: listing names, putting `pub` before a definition, and changing the signature symbol to `:>`. Listing was chosen because it shows the module's face in one place. Names are written twice, but the compiler reports any mismatch. The list was first placed next to `use` at the head of the file, but that meant listing names not yet defined, which breaks the top-to-bottom property, so it was moved to the end. This also matches writing on paper, where the steps come first and the conclusion last (2026-12-19).
+
 ## Symbols
 
 | Symbol | Meaning |
