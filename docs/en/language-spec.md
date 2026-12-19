@@ -80,7 +80,10 @@ Background: three forms were compared: listing names, putting `pub` before a def
 
 ## Numbers and literals
 
-- **Integers**: `Int` (`int64_t`), `I8` to `I64`, `U8` (`Byte`) to `U64`. `42`, `1_000_000`, `0xFF`, `0b1010`, `0o755`. The width is decided by a suffix such as `42u8` or by the expected type. An out-of-range literal is a compile error, and overflow in an operation stops with a runtime error.
+- **Integers**: `Int` is an integer with no upper bound (the same as integers on paper). The fixed-width integers are `Int8`, `Int16`, `Int32`, `Int64` and `UInt8` (also `Byte`), `UInt16`, `UInt32`, `UInt64`. `42`, `1_000_000`, `0xFF`, `0b1010`, `0o755`. A literal with no suffix is an `Int`; the width is decided by a suffix such as `42u8` or `7i64` (`i8` to `i64`, `u8` to `u64`) or by the expected type.
+  - Operations on `Int` do not overflow. They stop only when memory runs out.
+  - For fixed-width integers, an out-of-range literal is a compile error, and overflow in an operation is a runtime error.
+  - Background: `Int` used to be `int64_t`, and the widths were named `I8`–`I64` and `U8`–`U64`. To remove the gap where a hand-written formula overflows on a machine, `Int` became unbounded and 64 bits is written by name as `Int64`. The names follow the same form as Haskell and Swift (2026-12-19).
 - **Decimals**: `Float` (double), `F32`, `F64`. Digits are needed before and after the decimal point; `.5` and `5.` are syntax errors.
 - **Decimal operators**: `+.` `-.` `*.` `/.` `=.` `!=.` `<.` `>.` `<=.` `>=.`
 - **Strings**: `"..."`, `r#"..."#`, `f"..."`. `\n` `\t` `\"` `\\` `\u{HEX}` are expanded. A character is `'a'`, with type `Char`. To write a curly brace itself inside `f"..."`, double it, `&#123;&#123;` and `&#125;&#125;` (the description of v3.2).
