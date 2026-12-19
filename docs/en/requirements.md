@@ -44,7 +44,7 @@ Match the order in which people think, and run efficiently with zero-copy UTF-8 
 | FR-13 | **Application and definition**: `f x`, `fn`, `rec` (mutual recursion grouped with `and`) (see the note below) |
 | FR-14 | **Two rails**: open the content of `A +\| E` with `{ }`. `->?` advances the success side on two rails. Return success or failure with `inU` / `inD`; a function that returns success or failure carries a mark. A question, whose lower lane carries the input or `()`, has a name ending in `?`, and the `?` is written at the end of the call (`x -> same y?`). An attempt, whose lower lane carries a reason for failure, has a name starting with `try` (`tryParse`). The condition `?` flows the input to both sides |
 | FR-15 | **Boxes**: a `[ ... ]` with no marker holds back evaluation and runs when put on an arrow. A function that takes input is `fn [ ... ]`. Results are not remembered |
-| FR-16 | **Errors**: silently discarding a value mid-flow, negative literals and unary `-`, and out-of-range literals are compile errors. Integer overflow is a runtime error (index arithmetic: NFR-06) |
+| FR-16 | **Errors**: silently discarding a value mid-flow, negative literals and unary `-`, and out-of-range literals of fixed-width integers are compile errors. Overflow in fixed-width integers (`Int8`–`UInt64`) is a runtime error. `Int` has no upper bound and does not overflow (index arithmetic: NFR-06) |
 | FR-17 | **Not provided**: automatic distributive law, record update syntax, a symbol for discarding values |
 
 > [!NOTE]
