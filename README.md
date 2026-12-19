@@ -90,3 +90,15 @@ flowchart LR
 How to write it on paper: [sara-notation](https://github.com/sara-panna/sara-notation). Both doc sets are ready for GitHub Pages (not published yet).
 
 *Made w/ sarang ♥*
+
+## License / ライセンス
+
+© NyanRus
+
+| What / 対象 | License |
+|---|---|
+| Text and figures / 文章と図 | [CC BY 4.0](LICENSE) ([summary](https://creativecommons.org/licenses/by/4.0/)) |
+| Code examples / コード例 | [CC0 1.0](LICENSE-CC0) ([summary](https://creativecommons.org/publicdomain/zero/1.0/)) |
+
+Third-party libraries keep their own licenses.
+外部のライブラリは、それぞれのライセンスに従います。
